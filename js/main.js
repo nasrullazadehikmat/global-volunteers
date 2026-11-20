@@ -14,6 +14,9 @@
     CONSULT_DISPLAY: "+994 70 638 63 53",
     // Aylıq qalan yer sayı. Rəqəm yazsanız ("Bu ay qalan yer: 3") göstərilir; null olsa ümumi qeyd qalır.
     SLOTS_LEFT: null,
+    // "Üzv ol" (Sending Organization) düymələri bu vaxta qədər deaktivdir və WhatsApp-a yönləndirmir; vaxt çatanda avtomatik aktiv olur.
+    // Bakı vaxtı ilə 1 dekabr 2026, 00:00. Dərhal aktiv etmək üçün "" yazın.
+    MEMBER_OPEN_AT: "2026-12-01T00:00:00+04:00",
     // Layihə siyahısı və admin panel üçün Firebase məlumatları (təlimata bax). Boş olsa, "Layihələr" bölməsi gizlədilir.
     FIREBASE: { apiKey: "AIzaSyAmevepL4pzg1A0rHVBsSniLOs9KSotgZ8", authDomain: "gloabalvolunteers.firebaseapp.com", databaseURL: "https://gloabalvolunteers-default-rtdb.europe-west1.firebasedatabase.app", projectId: "gloabalvolunteers", appId: "1:260105716392:web:d860ca8c2e003d4bbbf89d" }
   };
@@ -421,7 +424,7 @@
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  function renderProjects(){ syncControls(); renderList(); document.dispatchEvent(new CustomEvent("gv:render")); }
+  function renderProjects(){ syncControls(); renderList(); applyMemberGate(); document.dispatchEvent(new CustomEvent("gv:render")); }
   window.GV = {
     dbUrl: CONFIG.FIREBASE.databaseURL || "",
     items: function(){ return state.items; },
@@ -826,14 +829,46 @@
     var nums = { main: CONFIG.WA_NUMBER, consult: CONFIG.CONSULT_NUMBER };
     var disp = { main: CONFIG.WA_DISPLAY, consult: CONFIG.CONSULT_DISPLAY };
     Array.prototype.forEach.call(document.querySelectorAll("a[data-wa]"), function (a) {
-      var n = nums[a.getAttribute("data-wa")];
-      if (n) a.setAttribute("href", a.getAttribute("href").replace(/wa\.me\/\d+/, "wa.me/" + n));
+      var n = nums[a.getAttribute("data-wa")], h = a.getAttribute("href") || a.getAttribute("data-member-href");
+      if (n && h) a.setAttribute(a.hasAttribute("href") ? "href" : "data-member-href", h.replace(/wa\.me\/\d+/, "wa.me/" + n));
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-phone]"), function (e) {
       var d = disp[e.getAttribute("data-phone")];
       if (d) e.textContent = d;
     });
   }
+
+  /* --- "Üzv ol" (Sending Organization) düymələri: MEMBER_OPEN_AT vaxtına qədər deaktiv, sonra avtomatik aktiv --- */
+  function memberOpen() { var at = Date.parse(CONFIG.MEMBER_OPEN_AT); return !at || Date.now() >= at; }
+  function isMemberHref(h) {
+    try { return /wa\.me\//.test(h) && /Sending Organization/i.test(decodeURIComponent(h)); } catch (e) { return false; }
+  }
+  function applyMemberGate() {
+    if (memberOpen()) {
+      $$("a[data-member-href]").forEach(function (a) {
+        a.setAttribute("href", a.getAttribute("data-member-href"));
+        a.removeAttribute("data-member-href"); a.removeAttribute("aria-disabled"); a.removeAttribute("role");
+        a.classList.remove("member-off");
+        var s = a.querySelector(".member-soon"); if (s) s.parentNode.removeChild(s);
+      });
+      return;
+    }
+    $$("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!isMemberHref(h)) return;
+      a.setAttribute("data-member-href", h);
+      a.removeAttribute("href");
+      a.setAttribute("aria-disabled", "true"); a.setAttribute("role", "link");
+      a.classList.add("member-off");
+      var s = document.createElement("small");
+      s.className = "member-soon"; s.textContent = L() === "en" ? "from Dec 1" : "1 dekabrdan";
+      a.appendChild(s);
+    });
+  }
+  (function () {
+    var ms = Date.parse(CONFIG.MEMBER_OPEN_AT) - Date.now();
+    if (ms > 0 && ms < 2147483000) setTimeout(applyMemberGate, ms + 500);
+  })();
 
   /* --- start --- */
   var qs;

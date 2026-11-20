@@ -59,7 +59,8 @@
       else if (t.closest("a.prj-btn[href]") && /^https?:/i.test((t.closest("a.prj-btn") || {}).href || "") && !t.closest("a.prj-btn").getAttribute("href").match(/wa\.me/)) bump("stats/projects/" + pid + "/official");
       if (t.closest(".prj-btn.wa")) bump("stats/cta/support");
     }
-    if (t.closest(".nav-cta.member, .btn-member, .member-link")) bump("stats/cta/member");
+    if (t.closest(".member-off")) { /* deaktiv düymə: say */ }
+    else if (t.closest(".nav-cta.member, .btn-member, .member-link")) bump("stats/cta/member");
     else if (t.closest("[data-open=sendingOrgModal]")) bump("stats/cta/member_info");
     else if ((n = t.closest(".pkg-cta, .esc-btn")) && n.getAttribute("data-stat")) {
       bump("stats/cta/" + n.getAttribute("data-stat"));      /* ESC paketləri və ayrıca xidmətlər: esc_1, esc_2, esc_3, esc_cv, esc_letter */

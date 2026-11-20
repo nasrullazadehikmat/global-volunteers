@@ -861,3 +861,10 @@
   .crm-rem-row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);}
   .crm-rem-row small{display:block;color:var(--ink-soft);margin-top:3px;overflow-wrap:anywhere;}
   .crm-rem-row .adm-btn{padding:6px 12px;font-size:0.82rem;}
+
+  /* "Üzv ol" düymələri 1 dekabra qədər deaktiv (js/main.js → CONFIG.MEMBER_OPEN_AT) */
+  a.member-off{opacity:.6;cursor:not-allowed;filter:grayscale(.35);animation:none !important;box-shadow:none !important;transform:none !important;}
+  a.member-off::after{display:none !important;}
+  a.member-off:hover{transform:none !important;}
+  a.member-off svg{display:none;}
+  .member-soon{font-size:.78em;font-weight:700;margin-left:6px;white-space:nowrap;opacity:.85;}
