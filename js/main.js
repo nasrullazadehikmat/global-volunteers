@@ -618,10 +618,14 @@
           '<div class="field"><label for="a-end">Bitmə tarixi *</label><input id="a-end" type="date" required></div>' +
           '<div class="field full"><label for="a-link">Rəsmi link *</label><input id="a-link" type="url" required maxlength="500" placeholder="https://www.salto-youth.net/..."></div>' +
           '<div class="field full"><label for="a-about">Haqqında</label><textarea id="a-about" maxlength="3000"></textarea></div>' +
-          '<div class="field full"><label for="a-imgfile">Şəkil</label><div class="adm-img"><div class="adm-img-prev" id="a-imgprev">Şəkil yoxdur</div><div class="adm-img-ctl">' +
-          '<input id="a-imgfile" type="file" accept="image/*"><input id="a-imgurl" type="url" maxlength="500" placeholder="və ya şəkil linki: https://..." aria-label="Şəkil linki">' +
-          '<button type="button" class="adm-btn danger" id="a-imgdel" hidden>Şəkli sil</button>' +
-          '<small>Üfüqi şəkil daha yaxşı görünür (16:9). Fayl avtomatik kəsilib kiçildilir.</small></div></div></div>' +
+          '<div class="field full"><label for="a-imgfile">Şəkil</label><div class="adm-img">' +
+          '<div class="adm-img-prev" id="a-imgprev" role="button" tabindex="0" aria-label="Şəkil seç">Şəkil yoxdur</div>' +
+          '<input id="a-imgfile" type="file" accept="image/*" hidden><div class="adm-img-ctl"><div class="adm-actions">' +
+          '<button type="button" class="adm-btn" id="a-imgpick">📁 Şəkil seç</button>' +
+          '<button type="button" class="adm-btn" id="a-imgpaste">📋 Yapışdır</button>' +
+          '<button type="button" class="adm-btn danger" id="a-imgdel" hidden>Şəkli sil</button></div>' +
+          '<input id="a-imgurl" type="url" maxlength="500" placeholder="və ya şəkil linki: https://..." aria-label="Şəkil linki">' +
+          '<small>Kompüterdə: şəkli kopyalayıb Ctrl+V basın və ya çərçivəyə sürükləyin. Telefonda: çərçivəyə toxunub qalereyadan seçin və ya «Yapışdır» basın. Şəkil avtomatik 16:9 kəsilib kiçildilir.</small></div></div></div>' +
           '<div class="field full"><label>Kartda göstərilənlər</label><div class="adm-toggles">' +
           '<button type="button" class="adm-toggle" id="a-so" aria-pressed="true">Sending Organization tələb olunur</button>' +
           '<button type="button" class="adm-toggle" id="a-fee" aria-pressed="false">Application fee var</button>' +
@@ -686,7 +690,7 @@
           image = safeImg(v);
           var box = $("#a-imgprev"); box.textContent = "";
           if (image) { var im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.addEventListener("error", function(){ box.textContent = "Şəkil açılmadı"; }); im.src = image; box.appendChild(im); }
-          else box.textContent = "Şəkil yoxdur";
+          else box.textContent = "Şəkil əlavə etmək üçün toxunun, sürükləyin və ya Ctrl+V basın";
           $("#a-imgdel").hidden = !image;
         }
         function clearImage(){ imgSeq++; imgBusy = false; $("#a-imgfile").value = ""; $("#a-imgurl").value = ""; setImage(""); }
@@ -712,16 +716,66 @@
             im.src = url;
           });
         }
-        $("#a-imgfile").addEventListener("change", function(){
-          var file = this.files && this.files[0]; if (!file) return;
+        function useFile(file){
+          if (!file) return;
           var seq = ++imgSeq; imgBusy = true; msg("Şəkil hazırlanır…");
           shrink(file).then(function(v){
             if (seq !== imgSeq) return;
             imgBusy = false; $("#a-imgurl").value = ""; setImage(v); msg("Şəkil hazırdır. Layihəni yadda saxlayın.");
           }, function(){
             if (seq !== imgSeq) return;
-            imgBusy = false; $("#a-imgfile").value = ""; msg("Bu faylı şəkil kimi oxumaq olmadı (JPG və ya PNG seçin).", true);
+            imgBusy = false; msg("Bu faylı şəkil kimi oxumaq olmadı (JPG və ya PNG seçin).", true);
           });
+        }
+        function useUrl(v){ imgSeq++; imgBusy = false; $("#a-imgurl").value = v; setImage(v); msg("Şəkil linki əlavə olundu."); }
+        function imageIn(dt){
+          if (!dt) return null;
+          var i, it = dt.items || [], fl = dt.files || [];
+          for (i = 0; i < fl.length; i++) if (/^image\//.test(fl[i].type)) return fl[i];
+          for (i = 0; i < it.length; i++) if (it[i].kind === "file" && /^image\//.test(it[i].type)) return it[i].getAsFile();
+          return null;
+        }
+        $("#a-imgfile").addEventListener("change", function(){ useFile(this.files && this.files[0]); this.value = ""; });
+        function pick(){ $("#a-imgfile").click(); }
+        $("#a-imgpick").addEventListener("click", pick);
+        var zone = $("#a-imgprev");
+        zone.addEventListener("click", pick);
+        zone.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+        var form = $("#admForm");
+        form.addEventListener("dragover", function(e){ if (Array.prototype.indexOf.call(e.dataTransfer.types, "Files") < 0) return; e.preventDefault(); zone.classList.add("over"); });
+        form.addEventListener("dragleave", function(e){ if (!form.contains(e.relatedTarget)) zone.classList.remove("over"); });
+        form.addEventListener("drop", function(e){
+          zone.classList.remove("over");
+          if (Array.prototype.indexOf.call(e.dataTransfer.types, "Files") < 0) return;
+          e.preventDefault();
+          var file = imageIn(e.dataTransfer);
+          if (file) useFile(file); else msg("Yalnız şəkil faylı atın.", true);
+        });
+        /* Ctrl+V: forma daxilində və ya səhifədə heç bir sahə seçilməyəndə işləyir */
+        document.onpaste = function(e){
+          var t = e.target, inForm = form.contains(t);
+          if (!form.isConnected || (!inForm && t !== document.body && t !== document.documentElement)) return;
+          var cd = e.clipboardData; if (!cd) return;
+          var typing = /^(INPUT|TEXTAREA)$/.test(t.tagName), text = (cd.getData("text/plain") || "").trim();
+          var file = imageIn(cd);
+          if (file && !(typing && text)) { e.preventDefault(); useFile(file); }
+          else if (!typing && /^https?:\/\/\S+$/i.test(text)) { e.preventDefault(); useUrl(text); }
+        };
+        $("#a-imgpaste").addEventListener("click", function(){
+          var fail = "Buferdə şəkil tapılmadı. «Şəkil seç» ilə qalereyadan seçin.", cb = navigator.clipboard;
+          if (!cb || !cb.read) { msg("Bu brauzer yapışdırmağı dəstəkləmir. «Şəkil seç» ilə əlavə edin.", true); return; }
+          cb.read().then(function(items){
+            for (var i = 0; i < items.length; i++) {
+              var type = items[i].types.filter(function(x){ return /^image\//.test(x); })[0];
+              if (type) return items[i].getType(type).then(useFile);
+            }
+            for (var k = 0; k < items.length; k++) {
+              if (items[k].types.indexOf("text/plain") >= 0) return items[k].getType("text/plain").then(function(b){ return b.text(); }).then(function(v){
+                v = v.trim(); if (/^https?:\/\/\S+$/i.test(v)) useUrl(v); else msg(fail, true);
+              });
+            }
+            msg(fail, true);
+          }).catch(function(){ msg("Yapışdırmağa icazə verilmədi. İcazə verin və ya «Şəkil seç» istifadə edin.", true); });
         });
         $("#a-imgurl").addEventListener("input", function(){
           var v = this.value.trim(); imgSeq++; imgBusy = false; $("#a-imgfile").value = ""; setImage(safeUrl(v));
