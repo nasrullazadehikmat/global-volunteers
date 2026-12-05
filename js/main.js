@@ -181,6 +181,23 @@
     return n;
   }
   function safeUrl(u){ return /^https?:\/\//i.test(u || "") ? u : ""; }
+  /* layihə şəkli: ya http(s) linki, ya da admin paneldə sıxılmış data:image */
+  function safeImg(u){ return typeof u === "string" && (safeUrl(u) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : ""; }
+  function cover(p){
+    var box = el("div", "prj-cover");
+    function blank(){
+      box.textContent = ""; box.classList.add("empty");
+      box.appendChild(el("span", "prj-cover-prog", p.program === "ESC" ? "ESC" : p.program === "OTHER" ? "Erasmus+" : "SALTO Youth"));
+      box.appendChild(el("span", "prj-cover-name", p.country ? cName(p.country) : "Erasmus+"));
+    }
+    if (!p.image) { blank(); return box; }
+    var im = el("img");
+    im.alt = p.title; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
+    im.addEventListener("error", blank);
+    im.src = p.image;
+    box.appendChild(im);
+    return box;
+  }
   function parseDay(s){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   function fmtDay(s){
     var d = parseDay(s); if (!d) return "";
@@ -220,7 +237,7 @@
           items.push({
             id: id, title: str(f.title), program: str(f.program), country: str(f.country),
             deadline: str(f.deadline), start: str(f.startDate), end: str(f.endDate),
-            link: str(f.link), costs: str(f.costs), about: str(f.about),
+            link: str(f.link), costs: str(f.costs), about: str(f.about), image: safeImg(f.image),
             sendingOrg: str(f.program) === "ESC" ? false : f.sendingOrg !== false, appFee: f.appFee === true, appFeeAmount: str(f.appFeeAmount)
           });
         });
@@ -261,6 +278,7 @@
     var dl = daysLeft(p.deadline), exp = dl !== null && dl < 0;
     var c = el("article", "prj" + (exp ? " expired" : "") + (p.id === state.focus ? " hl" : ""));
     c.id = "p-" + p.id;
+    c.appendChild(cover(p));
     var badges = el("div", "prj-badges");
     badges.appendChild(el("span", "badge prog", p.program === "ESC" ? "ESC" : p.program === "OTHER" ? t("prog_other") : "SALTO Youth"));
     if (p.costs === "full" || p.costs === "partial" || p.costs === "none") {
@@ -600,6 +618,10 @@
           '<div class="field"><label for="a-end">Bitmə tarixi *</label><input id="a-end" type="date" required></div>' +
           '<div class="field full"><label for="a-link">Rəsmi link *</label><input id="a-link" type="url" required maxlength="500" placeholder="https://www.salto-youth.net/..."></div>' +
           '<div class="field full"><label for="a-about">Haqqında</label><textarea id="a-about" maxlength="3000"></textarea></div>' +
+          '<div class="field full"><label for="a-imgfile">Şəkil</label><div class="adm-img"><div class="adm-img-prev" id="a-imgprev">Şəkil yoxdur</div><div class="adm-img-ctl">' +
+          '<input id="a-imgfile" type="file" accept="image/*"><input id="a-imgurl" type="url" maxlength="500" placeholder="və ya şəkil linki: https://..." aria-label="Şəkil linki">' +
+          '<button type="button" class="adm-btn danger" id="a-imgdel" hidden>Şəkli sil</button>' +
+          '<small>Üfüqi şəkil daha yaxşı görünür (16:9). Fayl avtomatik kəsilib kiçildilir.</small></div></div></div>' +
           '<div class="field full"><label>Kartda göstərilənlər</label><div class="adm-toggles">' +
           '<button type="button" class="adm-toggle" id="a-so" aria-pressed="true">Sending Organization tələb olunur</button>' +
           '<button type="button" class="adm-toggle" id="a-fee" aria-pressed="false">Application fee var</button>' +
@@ -656,8 +678,55 @@
         });
         f("program").addEventListener("change", syncProg);
         syncProg();
+        /* ---- layihə şəkli ---- */
+        var image = "", imgBusy = false, imgSeq = 0;
+        function setImage(v){
+          image = safeImg(v);
+          var box = $("#a-imgprev"); box.textContent = "";
+          if (image) { var im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.addEventListener("error", function(){ box.textContent = "Şəkil açılmadı"; }); im.src = image; box.appendChild(im); }
+          else box.textContent = "Şəkil yoxdur";
+          $("#a-imgdel").hidden = !image;
+        }
+        function clearImage(){ imgSeq++; imgBusy = false; $("#a-imgfile").value = ""; $("#a-imgurl").value = ""; setImage(""); }
+        /* 16:9 kəsir və bazada az yer tutsun deyə ~60 KB-a qədər sıxır */
+        function shrink(file){
+          return new Promise(function(ok, fail){
+            var url = URL.createObjectURL(file), im = new Image();
+            im.onerror = function(){ URL.revokeObjectURL(url); fail(); };
+            im.onload = function(){
+              URL.revokeObjectURL(url);
+              var r = 16 / 9, sw = im.naturalWidth, sh = im.naturalHeight;
+              if (sw / sh > r) sw = sh * r; else sh = sw / r;
+              var sizes = [800, 720, 640, 520, 420], qs = [0.82, 0.72, 0.62, 0.52], out = "";
+              for (var i = 0; i < sizes.length; i++) {
+                var w = Math.max(1, Math.round(Math.min(sizes[i], sw))), h = Math.max(1, Math.round(w / r));
+                var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+                var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+                g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h);
+                for (var k = 0; k < qs.length; k++) { out = cv.toDataURL("image/jpeg", qs[k]); if (out.length <= 80000) return ok(out); }
+              }
+              ok(out);
+            };
+            im.src = url;
+          });
+        }
+        $("#a-imgfile").addEventListener("change", function(){
+          var file = this.files && this.files[0]; if (!file) return;
+          var seq = ++imgSeq; imgBusy = true; msg("Şəkil hazırlanır…");
+          shrink(file).then(function(v){
+            if (seq !== imgSeq) return;
+            imgBusy = false; $("#a-imgurl").value = ""; setImage(v); msg("Şəkil hazırdır. Layihəni yadda saxlayın.");
+          }, function(){
+            if (seq !== imgSeq) return;
+            imgBusy = false; $("#a-imgfile").value = ""; msg("Bu faylı şəkil kimi oxumaq olmadı (JPG və ya PNG seçin).", true);
+          });
+        });
+        $("#a-imgurl").addEventListener("input", function(){
+          var v = this.value.trim(); imgSeq++; imgBusy = false; $("#a-imgfile").value = ""; setImage(safeUrl(v));
+        });
+        $("#a-imgdel").addEventListener("click", clearImage);
         function reset(){
-          editing = null; $("#admForm").reset(); tog("a-so", true); tog("a-fee", false); syncProg();
+          editing = null; $("#admForm").reset(); clearImage(); tog("a-so", true); tog("a-fee", false); syncProg();
           $("#admFormTitle").textContent = "Yeni layihə"; $("#admSave").textContent = "Əlavə et"; $("#admCancel").hidden = true;
         }
         $("#admCancel").addEventListener("click", function(){ reset(); msg(""); });
@@ -682,7 +751,10 @@
           $("#admCount").textContent = rows.length;
           if (!rows.length) { box.appendChild(el("p", null, "Hələ layihə yoxdur.")); return; }
           rows.forEach(function(r){
-            var row = el("div", "adm-row"), info = el("div");
+            var row = el("div", "adm-row"), info = el("div", "adm-info");
+            var th = el("div", "adm-thumb"), src = safeImg(r.image);
+            if (src) { var ti = el("img"); ti.alt = ""; ti.loading = "lazy"; ti.referrerPolicy = "no-referrer"; ti.src = src; th.appendChild(ti); }
+            else th.textContent = "—";
             info.appendChild(el("b", null, r.title || "(başlıqsız)"));
             info.appendChild(el("small", null, progLabel(r.program) + " · " + (r.country || "—") + " · Deadline: " + (r.deadline || "—")));
             var act = el("div", "adm-actions");
@@ -694,6 +766,7 @@
               f("deadline").value = r.deadline || ""; f("costs").value = r.costs || ""; f("start").value = r.startDate || "";
               f("end").value = r.endDate || ""; f("link").value = r.link || ""; f("about").value = r.about || "";
               tog("a-so", r.sendingOrg !== false); tog("a-fee", r.appFee === true); syncProg(); f("feeamt").value = r.appFeeAmount || "";
+              clearImage(); setImage(r.image || ""); if (safeUrl(image)) $("#a-imgurl").value = image;
               $("#admFormTitle").textContent = "Layihəni redaktə et"; $("#admSave").textContent = "Yadda saxla"; $("#admCancel").hidden = false;
               msg(""); window.scrollTo({top: 0, behavior: "smooth"}); f("title").focus({preventScroll: true});
             });
@@ -705,7 +778,7 @@
               }).catch(denied);
             });
             act.appendChild(e1); act.appendChild(e2);
-            row.appendChild(info); row.appendChild(act); box.appendChild(row);
+            row.appendChild(th); row.appendChild(info); row.appendChild(act); box.appendChild(row);
           });
         }
 
@@ -723,7 +796,7 @@
           var data = {
             title: f("title").value.trim(), program: f("program").value, country: normCountry(f("country").value),
             deadline: f("deadline").value, startDate: f("start").value, endDate: f("end").value,
-            link: f("link").value.trim(), costs: f("costs").value, about: f("about").value.trim()
+            link: f("link").value.trim(), costs: f("costs").value, about: f("about").value.trim(), image: image
           };
           data.sendingOrg = data.program === "OTHER" ? tog("a-so") : data.program === "SALTO";
           data.appFee = data.program === "OTHER" ? tog("a-fee") : false;
@@ -731,6 +804,8 @@
           if (!data.title || !data.program || !data.country || !data.deadline || !data.startDate || !data.endDate || !data.link || !data.costs) { msg("Ulduzlu sahələrin hamısını doldurun.", true); return; }
           if (!/^https?:\/\//i.test(data.link)) { msg("Link http:// və ya https:// ilə başlamalıdır.", true); return; }
           if (data.endDate < data.startDate) { msg("Bitmə tarixi başlama tarixindən əvvəl ola bilməz.", true); return; }
+          if (imgBusy) { msg("Şəkil hələ hazırlanır, bir neçə saniyə gözləyin.", true); return; }
+          if (f("imgurl").value.trim() && !safeUrl(f("imgurl").value.trim())) { msg("Şəkil linki http:// və ya https:// ilə başlamalıdır.", true); return; }
           data.updatedAt = fs.serverTimestamp();
           var btn = $("#admSave"); btn.disabled = true; msg("Saxlanılır…");
           var job;
@@ -775,11 +850,13 @@
             var o = {
               title: String(x.title || "").trim(), program: p, country: normCountry(String(x.country || "")),
               deadline: String(x.deadline || "").trim(), startDate: String(x.startDate || "").trim(), endDate: String(x.endDate || "").trim(),
-              link: String(x.link || "").trim(), costs: String(x.costs || "").trim().toLowerCase(), about: String(x.about || "").trim()
+              link: String(x.link || "").trim(), costs: String(x.costs || "").trim().toLowerCase(), about: String(x.about || "").trim(),
+              image: safeImg(String(x.image || "").trim())
             };
             o.sendingOrg = p === "OTHER" ? (x.sendingOrg !== undefined ? yes(x.sendingOrg) : true) : p === "SALTO";
             o.appFee = p === "OTHER" && yes(x.appFee);
             o.appFeeAmount = o.appFee ? String(x.appFeeAmount || "").trim() : "";
+            if (x.image && !o.image) er.push("image http(s) linki olmalıdır");
             if (!o.title) er.push("title yoxdur");
             if (!o.country) er.push("country yoxdur");
             if (p !== "SALTO" && p !== "ESC" && p !== "OTHER") er.push("program SALTO, ESC və ya OTHER olmalıdır");
