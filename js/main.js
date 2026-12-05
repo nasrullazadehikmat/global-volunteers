@@ -639,7 +639,9 @@
           '<details class="adm-card" id="admReplies"><summary style="cursor:pointer;font-weight:600;font-size:1.1rem;">Cavab şablonları (WhatsApp)</summary><div id="admRepliesBox" style="margin-top:14px;"></div></details>' +
           '<details class="adm-card" id="admCrm"><summary style="cursor:pointer;font-weight:600;font-size:1.1rem;">CRM (members and individual support)</summary><div id="admCrmBox" style="margin-top:14px;"></div></details>' +
           '<details class="adm-card" id="admStatsBox"><summary style="cursor:pointer;font-weight:600;font-size:1.1rem;">Statistika</summary><div style="margin-top:14px;"><button type="button" class="adm-btn" id="admStatsReload">Yenilə</button></div><div id="admStats" style="margin-top:14px;">Açanda yüklənəcək…</div></details>' +
-          '<section class="adm-card"><h2>Əlavə olunmuş layihələr (<span id="admCount">0</span>)</h2><div id="admList"></div></section>';
+          '<section class="adm-card"><h2>Əlavə olunmuş layihələr (<span id="admCount">0</span>)</h2>' +
+          '<div class="adm-actions" style="margin-bottom:8px;"><button type="button" class="adm-btn danger" id="admDelExp" disabled>Bitmiş layihələri sil</button></div>' +
+          '<p class="adm-msg" id="admDelMsg" role="status" style="margin:0 0 8px;"></p><div id="admList"></div></section>';
         $("#admWho").textContent = user.email || "";
         $("#admPdf").addEventListener("toggle", function(){ if (this.open && window.GV_initMemberPdf) window.GV_initMemberPdf($("#admPdfBox")); });
         $("#admOut").addEventListener("click", function(){ authM.signOut(auth); });
@@ -746,9 +748,38 @@
             drawRows();
           }).catch(denied);
         }
+        /* yalnız düzgün yazılmış və bu gündən əvvəlki deadline: boş və ya səhv tarix toplu silinmir */
+        function expiredRows(){
+          return rows.filter(function(r){
+            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(r.deadline || ""); if (!m) return false;
+            var d = parseDay(r.deadline);
+            return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] && daysLeft(r.deadline) < 0;
+          });
+        }
+        function dmsg(t, err){ var m = $("#admDelMsg"); m.textContent = t || ""; m.className = "adm-msg" + (err ? " err" : ""); }
+        $("#admDelExp").addEventListener("click", function(){
+          var btn = this; btn.disabled = true; dmsg("Yoxlanılır…");
+          loadRows().then(function(){
+            var list = expiredRows();
+            if (!list.length) { dmsg("Bitmiş layihə yoxdur."); return; }
+            var names = list.slice(0, 20).map(function(r){ return "• " + r.deadline + " — " + (r.title || "(başlıqsız)"); }).join("\n");
+            if (list.length > 20) names += "\n… və daha " + (list.length - 20);
+            if (!window.confirm(list.length + " bitmiş layihə silinsin? Geri qaytarmaq olmayacaq.\n\n" + names)) { dmsg(""); drawRows(); return; }
+            btn.disabled = true; dmsg("Silinir…");
+            var gone = {};
+            list.forEach(function(r){ gone[r.id] = null; });
+            return fs.update(fs.ref(db, "projects"), gone).then(function(){
+              if (editing && gone[editing] === null) reset();
+              dmsg(list.length + " bitmiş layihə silindi.");
+              return loadRows();
+            });
+          }).catch(function(err){ dmsg("Silmək alınmadı.", true); denied(err); drawRows(); });
+        });
         function drawRows(){
           var box = $("#admList"); box.textContent = "";
           $("#admCount").textContent = rows.length;
+          var exN = expiredRows().length, xb = $("#admDelExp");
+          xb.textContent = "Bitmiş layihələri sil (" + exN + ")"; xb.disabled = !exN;
           if (!rows.length) { box.appendChild(el("p", null, "Hələ layihə yoxdur.")); return; }
           rows.forEach(function(r){
             var row = el("div", "adm-row"), info = el("div", "adm-info");
