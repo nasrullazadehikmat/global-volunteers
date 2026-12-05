@@ -183,6 +183,11 @@
   function safeUrl(u){ return /^https?:\/\//i.test(u || "") ? u : ""; }
   /* layihə şəkli: ya http(s) linki, ya da admin paneldə sıxılmış data:image */
   function safeImg(u){ return typeof u === "string" && (safeUrl(u) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : ""; }
+  function backdrop(src){
+    var bg = el("img", "img-bg");
+    bg.alt = ""; bg.setAttribute("aria-hidden", "true"); bg.loading = "lazy"; bg.referrerPolicy = "no-referrer"; bg.src = src;
+    return bg;
+  }
   function cover(p){
     var box = el("div", "prj-cover");
     function blank(){
@@ -195,6 +200,7 @@
     im.alt = p.title; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
     im.addEventListener("error", blank);
     im.src = p.image;
+    box.appendChild(backdrop(p.image));
     box.appendChild(im);
     return box;
   }
@@ -623,9 +629,14 @@
           '<input id="a-imgfile" type="file" accept="image/*" hidden><div class="adm-img-ctl"><div class="adm-actions">' +
           '<button type="button" class="adm-btn" id="a-imgpick">📁 Şəkil seç</button>' +
           '<button type="button" class="adm-btn" id="a-imgpaste">📋 Yapışdır</button>' +
+          '<button type="button" class="adm-btn" id="a-imgcrop" hidden>✂️ Kəs</button>' +
           '<button type="button" class="adm-btn danger" id="a-imgdel" hidden>Şəkli sil</button></div>' +
           '<input id="a-imgurl" type="url" maxlength="500" placeholder="və ya şəkil linki: https://..." aria-label="Şəkil linki">' +
-          '<small>Kompüterdə: şəkli kopyalayıb Ctrl+V basın və ya çərçivəyə sürükləyin. Telefonda: çərçivəyə toxunub qalereyadan seçin və ya «Yapışdır» basın. Şəkil avtomatik 16:9 kəsilib kiçildilir.</small></div></div></div>' +
+          '<small>Kompüterdə: şəkli kopyalayıb Ctrl+V basın və ya çərçivəyə sürükləyin. Telefonda: çərçivəyə toxunub qalereyadan seçin və ya «Yapışdır» basın. Şəkil avtomatik kiçildilir.</small></div></div>' +
+          '<div class="crop" id="a-crop" hidden><p>Çərçivənin kənarlarından və ya künclərindən tutub çəkin. Ortasından tutub yerini dəyişin.</p>' +
+          '<div class="crop-stage" id="a-cropstage"><img id="a-cropimg" alt="Kəsiləcək şəkil" draggable="false"><div class="crop-shade"><div id="a-cropshade"></div></div><div class="crop-box" id="a-cropbox">' +
+          ["n", "s", "w", "e", "nw", "ne", "sw", "se"].map(function(h){ return '<i data-h="' + h + '"></i>'; }).join("") + '</div></div>' +
+          '<div class="adm-actions"><button type="button" class="adm-btn" id="a-cropok">✓ Hazır</button><button type="button" class="adm-btn" id="a-cropall">Bütöv şəkil</button></div></div></div>' +
           '<div class="field full"><label>Kartda göstərilənlər</label><div class="adm-toggles">' +
           '<button type="button" class="adm-toggle" id="a-so" aria-pressed="true">Sending Organization tələb olunur</button>' +
           '<button type="button" class="adm-toggle" id="a-fee" aria-pressed="false">Application fee var</button>' +
@@ -689,45 +700,97 @@
         function setImage(v){
           image = safeImg(v);
           var box = $("#a-imgprev"); box.textContent = "";
-          if (image) { var im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.addEventListener("error", function(){ box.textContent = "Şəkil açılmadı"; }); im.src = image; box.appendChild(im); }
+          if (image) { box.appendChild(backdrop(image)); var im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.addEventListener("error", function(){ box.textContent = "Şəkil açılmadı"; }); im.src = image; box.appendChild(im); }
           else box.textContent = "Şəkil əlavə etmək üçün toxunun, sürükləyin və ya Ctrl+V basın";
           $("#a-imgdel").hidden = !image;
+          $("#a-imgcrop").hidden = !/^data:/.test(image);   /* başqa saytdakı linki brauzer kəsməyə icazə vermir */
         }
-        function clearImage(){ imgSeq++; imgBusy = false; $("#a-imgfile").value = ""; $("#a-imgurl").value = ""; setImage(""); }
-        /* 16:9 kəsir və bazada az yer tutsun deyə ~60 KB-a qədər sıxır */
-        function shrink(file){
+        function clearImage(){ imgSeq++; imgBusy = false; dropSource(); $("#a-imgfile").value = ""; $("#a-imgurl").value = ""; setImage(""); }
+        /* seçilən hissəni (0..1 nisbətləri) kəsir və bazada az yer tutsun deyə ~60 KB-a qədər sıxır */
+        var source = null, FULL = {l: 0, t: 0, r: 1, b: 1}, crop = FULL;
+        function render(im, c){
+          var W = im.naturalWidth, H = im.naturalHeight, sx = c.l * W, sy = c.t * H, sw = (c.r - c.l) * W, sh = (c.b - c.t) * H;
+          var sizes = [800, 720, 640, 520, 420], qs = [0.82, 0.72, 0.62, 0.52], out = "";
+          for (var i = 0; i < sizes.length; i++) {
+            var k = Math.min(1, sizes[i] / Math.max(sw, sh)), w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+            var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+            var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+            g.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+            for (var j = 0; j < qs.length; j++) { out = cv.toDataURL("image/jpeg", qs[j]); if (out.length <= 80000) return out; }
+          }
+          return out;
+        }
+        function loadImage(src){
           return new Promise(function(ok, fail){
-            var url = URL.createObjectURL(file), im = new Image();
-            im.onerror = function(){ URL.revokeObjectURL(url); fail(); };
-            im.onload = function(){
-              URL.revokeObjectURL(url);
-              var r = 16 / 9, sw = im.naturalWidth, sh = im.naturalHeight;
-              if (sw / sh > r) sw = sh * r; else sh = sw / r;
-              var sizes = [800, 720, 640, 520, 420], qs = [0.82, 0.72, 0.62, 0.52], out = "";
-              for (var i = 0; i < sizes.length; i++) {
-                var w = Math.max(1, Math.round(Math.min(sizes[i], sw))), h = Math.max(1, Math.round(w / r));
-                var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-                var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
-                g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h);
-                for (var k = 0; k < qs.length; k++) { out = cv.toDataURL("image/jpeg", qs[k]); if (out.length <= 80000) return ok(out); }
-              }
-              ok(out);
-            };
-            im.src = url;
+            var im = new Image();
+            im.onload = function(){ if (im.naturalWidth && im.naturalHeight) ok(im); else fail(); };
+            im.onerror = fail; im.src = src;
           });
         }
+        function closeCrop(){ $("#a-crop").hidden = true; }
+        function dropSource(){
+          closeCrop();
+          if (source && /^blob:/.test(source.src)) URL.revokeObjectURL(source.src);
+          source = null; crop = FULL;
+        }
+        function drawCrop(){
+          ["#a-cropbox", "#a-cropshade"].forEach(function(id){
+            var s = $(id).style;
+            s.left = crop.l * 100 + "%"; s.top = crop.t * 100 + "%"; s.width = (crop.r - crop.l) * 100 + "%"; s.height = (crop.b - crop.t) * 100 + "%";
+          });
+        }
+        function openCrop(){ $("#a-cropimg").src = source.src; $("#a-crop").hidden = false; drawCrop(); }
+        $("#a-imgcrop").addEventListener("click", function(){
+          if (!$("#a-crop").hidden) { closeCrop(); return; }
+          if (source) { openCrop(); return; }
+          var seq = imgSeq;
+          loadImage(image).then(function(im){ if (seq !== imgSeq) return; source = im; crop = FULL; openCrop(); }, function(){ msg("Şəkli açmaq olmadı.", true); });
+        });
+        $("#a-cropok").addEventListener("click", function(){ closeCrop(); msg("Şəkil hazırdır. Layihəni yadda saxlayın."); });
+        $("#a-cropall").addEventListener("click", function(){ crop = FULL; drawCrop(); setImage(render(source, crop)); });
+        var drag = null, cbox = $("#a-cropbox");
+        cbox.addEventListener("pointerdown", function(e){
+          if (e.button > 0) return;
+          e.preventDefault();
+          var r = $("#a-cropstage").getBoundingClientRect();
+          drag = {id: e.pointerId, h: e.target.getAttribute("data-h") || "move", x: e.clientX, y: e.clientY, w: r.width, ht: r.height, c: crop};
+          try { cbox.setPointerCapture(e.pointerId); } catch(err){}
+        });
+        cbox.addEventListener("pointermove", function(e){
+          if (!drag || e.pointerId !== drag.id) return;
+          var dx = (e.clientX - drag.x) / drag.w, dy = (e.clientY - drag.y) / drag.ht, c = drag.c, MIN = 0.1;
+          function cl(v, a, b){ return Math.min(b, Math.max(a, v)); }
+          var n = {l: c.l, t: c.t, r: c.r, b: c.b};
+          if (drag.h === "move") {
+            dx = cl(dx, -c.l, 1 - c.r); dy = cl(dy, -c.t, 1 - c.b);
+            n = {l: c.l + dx, t: c.t + dy, r: c.r + dx, b: c.b + dy};
+          } else {
+            if (drag.h.indexOf("w") >= 0) n.l = cl(c.l + dx, 0, c.r - MIN);
+            if (drag.h.indexOf("e") >= 0) n.r = cl(c.r + dx, c.l + MIN, 1);
+            if (drag.h.indexOf("n") >= 0) n.t = cl(c.t + dy, 0, c.b - MIN);
+            if (drag.h.indexOf("s") >= 0) n.b = cl(c.b + dy, c.t + MIN, 1);
+          }
+          crop = n; drawCrop();
+        });
+        function endDrag(e){ if (!drag || e.pointerId !== drag.id) return; drag = null; if (source) setImage(render(source, crop)); }
+        cbox.addEventListener("pointerup", endDrag);
+        cbox.addEventListener("pointercancel", endDrag);
         function useFile(file){
           if (!file) return;
           var seq = ++imgSeq; imgBusy = true; msg("Şəkil hazırlanır…");
-          shrink(file).then(function(v){
-            if (seq !== imgSeq) return;
-            imgBusy = false; $("#a-imgurl").value = ""; setImage(v); msg("Şəkil hazırdır. Layihəni yadda saxlayın.");
-          }, function(){
+          var url = URL.createObjectURL(file);
+          loadImage(url).then(function(im){
+            if (seq !== imgSeq) { URL.revokeObjectURL(url); return; }
+            dropSource(); source = im;
+            imgBusy = false; $("#a-imgurl").value = ""; setImage(render(source, crop)); openCrop();
+            msg("Lazımdırsa şəkli kəsin, sonra layihəni yadda saxlayın.");
+          }).catch(function(){
+            URL.revokeObjectURL(url);
             if (seq !== imgSeq) return;
             imgBusy = false; msg("Bu faylı şəkil kimi oxumaq olmadı (JPG və ya PNG seçin).", true);
           });
         }
-        function useUrl(v){ imgSeq++; imgBusy = false; $("#a-imgurl").value = v; setImage(v); msg("Şəkil linki əlavə olundu."); }
+        function useUrl(v){ imgSeq++; imgBusy = false; dropSource(); $("#a-imgurl").value = v; setImage(v); msg("Şəkil linki əlavə olundu."); }
         function imageIn(dt){
           if (!dt) return null;
           var i, it = dt.items || [], fl = dt.files || [];
@@ -778,7 +841,7 @@
           }).catch(function(){ msg("Yapışdırmağa icazə verilmədi. İcazə verin və ya «Şəkil seç» istifadə edin.", true); });
         });
         $("#a-imgurl").addEventListener("input", function(){
-          var v = this.value.trim(); imgSeq++; imgBusy = false; $("#a-imgfile").value = ""; setImage(safeUrl(v));
+          var v = this.value.trim(); imgSeq++; imgBusy = false; dropSource(); $("#a-imgfile").value = ""; setImage(safeUrl(v));
         });
         $("#a-imgdel").addEventListener("click", clearImage);
         function reset(){
