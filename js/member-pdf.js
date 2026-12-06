@@ -43,7 +43,18 @@
   }
   function fmt(p){ return p.d + " " + MONTHS[p.m] + " " + p.y; }
 
+  /* Rumın "ș/Ș" (vergüllü, U+0219/U+0218) və ayrıca yazılmış s + işarə şriftdə yoxdur və PDF-də düşürdü.
+     Hamısını Azərbaycan "ş/Ş" (cedilla, U+015F/U+015E) hərfinə çeviririk. Uzunluq dəyişmir (1:1). */
+  function fixChars(s){
+    return String(s || "")
+      .replace(/([sS])[̧̦]/g, function(m, c){ return c === "s" ? "ş" : "Ş"; })
+      .replace(/ș/g, "ş").replace(/Ș/g, "Ş")
+      .replace(/([cC])̦/g, "$1̧")
+      .normalize("NFC");
+  }
+
   function asciiName(s){
+    s = fixChars(s);
     var map = {"ə": "e", "Ə": "E", "ı": "i", "İ": "I", "ö": "o", "Ö": "O", "ü": "u", "Ü": "U", "ç": "c", "Ç": "C", "ş": "s", "Ş": "S", "ğ": "g", "Ğ": "G"};
     return String(s || "").replace(/[əƏıİöÖüÜçÇşŞğĞ]/g, function(c){ return map[c]; })
       .replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -315,10 +326,19 @@
       if (b) { cur = b.getAttribute("data-pack"); refresh(); }
     });
     startI.addEventListener("input", refresh);
+    /* yazan zaman ș → ş avtomatik düzəlsin */
+    nameI.addEventListener("input", function(){
+      var v = nameI.value, f = fixChars(v);
+      if (f !== v) {
+        var pos = nameI.selectionStart;
+        nameI.value = f;
+        try { var np = Math.max(0, pos - (v.length - f.length)); nameI.setSelectionRange(np, np); } catch (e) {}
+      }
+    });
     refresh();
 
     go.addEventListener("click", function(){
-      var name = nameI.value.replace(/\s+/g, " ").trim(), s = parseISO(startI.value);
+      var name = fixChars(nameI.value).replace(/\s+/g, " ").trim(), s = parseISO(startI.value);
       if (!name) { say("Ad Soyad yazın.", true); nameI.focus(); return; }
       if (!s) { say("Başlama tarixini seçin.", true); return; }
       var pack = PACKS[cur], e = addMonths(s, pack.months);
