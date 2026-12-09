@@ -154,7 +154,7 @@
     var act = el("div", "gv-mini-act");
     var d = el("button", "prj-btn primary", T().details); d.type = "button"; d.setAttribute("data-show", p.id); act.appendChild(d);
     if (p.deadline) { var k = el("button", "prj-btn", "📅 " + T().cal); k.type = "button"; k.setAttribute("data-ics", p.id); act.appendChild(k); }
-    var sup = el("a", "prj-btn wa", T().support); sup.href = GV.waProject(p); sup.target = "_blank"; sup.rel = "noopener"; act.appendChild(sup);
+    var sup = el("a", "prj-btn wa", T().support); sup.href = GV.pkgHref(p); sup.setAttribute("data-pkg", GV.pkgProgram(p)); act.appendChild(sup);
     var u = GV.safeUrl(p.link);
     if (u) { var a = el("a", "prj-btn", T().official); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; act.appendChild(a); }
     c.appendChild(act);

@@ -221,6 +221,9 @@
     var base = location.protocol === "file:" ? "https://globalvolunteers.page.gd/" : location.origin + location.pathname;
     return base + "?p=" + encodeURIComponent(id);
   }
+  /* "Dəstək al" → Paketlər bölməsi: ESC layihəsi ESC paketlərinə, qalanları Salto Youth paketlərinə aparır */
+  function pkgProgram(p){ return p && p.program === "ESC" ? "esc" : "salto"; }
+  function pkgHref(p){ return "#paketler-" + pkgProgram(p); }
   function waProject(p){
     var txt = fill(t("pj_wa_text"), {title: p.title, deadline: fmtDay(p.deadline) || "—", link: projectUrl(p.id)});
     return "https://wa.me/" + CONFIG.WA_NUMBER + "?text=" + encodeURIComponent(txt);
@@ -354,7 +357,7 @@
     var w = el("a", "prj-btn wa");
     w.innerHTML = WA_SVG;
     w.appendChild(document.createTextNode(L() === "az" ? "Dəstək al" : "Get support"));
-    w.href = waProject(p); w.target = "_blank"; w.rel = "noopener";
+    w.href = pkgHref(p); w.setAttribute("data-pkg", pkgProgram(p));
     act.appendChild(w);
     c.appendChild(act);
     return c;
@@ -454,7 +457,7 @@
     items: function(){ return state.items; },
     status: function(){ return state.status; },
     lang: function(){ return L(); },
-    cName: cName, waProject: waProject, daysLeft: daysLeft, fmtDay: fmtDay, safeUrl: safeUrl, projectUrl: projectUrl, toast: toast, copyText: copyText,
+    cName: cName, waProject: waProject, pkgProgram: pkgProgram, pkgHref: pkgHref, daysLeft: daysLeft, fmtDay: fmtDay, safeUrl: safeUrl, projectUrl: projectUrl, toast: toast, copyText: copyText,
     downloadICS: downloadICS,
     openModal: openModal,
     filterCountry: function(c){
@@ -506,6 +509,16 @@
   });
   document.addEventListener("click", function(e){
     if (e.target.closest("#prjMore")) { state.limit += STEP; renderList(); return; }
+    var pk = e.target.closest("a[data-pkg]");
+    if (pk) {
+      e.preventDefault();
+      var prog = pk.getAttribute("data-pkg");
+      if (window.GV && GV.showProgram) GV.showProgram(prog);
+      var sec = document.getElementById("paketler");
+      if (sec) sec.scrollIntoView({behavior: "smooth", block: "start"});
+      try { history.replaceState(null, "", "#paketler-" + prog); } catch (x) {}
+      return;
+    }
     var fv = e.target.closest("[data-fav]");
     if (fv) {
       var fid = fv.getAttribute("data-fav"), on = !favSet[fid];
