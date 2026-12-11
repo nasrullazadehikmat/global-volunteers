@@ -21,7 +21,7 @@
         "💰 Ödəniş:\n• İlkin ödəniş: " + ini + " AZN\n• Yekun ödəniş yalnız qəbul gələrsə:\n" + azTiers + "\n" +
         "• Qəbul gəlməzsə, yekun ödəniş yoxdur (ilkin ödəniş geri qaytarılmır)\n\n" +
         "🛠 Biz nə edirik:\n• ESC hesabı və profil hazırlanır\n• Profilinizə uyğun layihələr seçilir\n" +
-        "• Sənədlər yoxlanılır və müraciətlər göndərilir\n• Qəbuldan sonra viza sənədlərinə nəzarət və getməzdən əvvəl brifinq\n\n" + NOTE_AZ + TAIL_AZ,
+        "• Sənədlər yoxlanılır və müraciətlər göndərilir\n• Qəbuldan sonra Sending Organization tapmağa dəstək, viza sənədlərinə nəzarət və getməzdən əvvəl brifinq\n\n" + NOTE_AZ + TAIL_AZ,
       en: "Hello! 🙂 Thank you for your interest in the ESC " + name + " package.\n\n" +
         "⭐ ESC " + name + " – applications to " + n + " project" + (n > 1 ? "s" : "") + "\n" +
         "✍️ " + n + " personal motivation letter" + (n > 1 ? "s" : "") + "\n" +
@@ -30,7 +30,7 @@
         "💰 Payment:\n• Initial payment: " + ini + " AZN\n• Final payment only if you are accepted:\n" + enTiers + "\n" +
         "• If you are not accepted, no final payment (the initial payment is non-refundable)\n\n" +
         "🛠 What we do:\n• Set up your ESC account and profile\n• Pick projects that match your profile\n" +
-        "• Check your documents and send the applications\n• After acceptance: visa document support and a pre-departure briefing\n\n" + NOTE_EN + TAIL_EN
+        "• Check your documents and send the applications\n• After acceptance: help finding a Sending Organization, visa document support and a pre-departure briefing\n\n" + NOTE_EN + TAIL_EN
     };
   }
 
