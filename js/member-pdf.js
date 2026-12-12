@@ -4,7 +4,7 @@
 (function(){
   "use strict";
 
-  var VER = "20261031d";
+  var VER = "20261212a";
   var MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
 
   var PACKS = {
@@ -14,6 +14,7 @@
       bullets: [
         "6 ay ərzində SALTO-Youth, Erasmus+ və digər beynəlxalq gənclər layihələri üzrə Sending Organisation dəstəyi",
         "Global Volunteers AZ Sending Organisation məlumatlarından istifadə",
+        "ESC layihəsinə qəbuldan sonra Sending Organisation üçün təşkilat tapmağa dəstək",
         "Yaxında açılacaq məlumat xarakterli qrupumuza qoşulma"
       ]
     },
@@ -24,6 +25,7 @@
         "1 il ərzində SALTO-Youth, Erasmus+ və digər beynəlxalq gənclər layihələri üzrə Sending Organisation dəstəyi",
         "Viza prosesi üzrə dəstək",
         "Global Volunteers AZ Sending Organisation məlumatlarından istifadə",
+        "ESC layihəsinə qəbuldan sonra Sending Organisation üçün təşkilat tapmağa dəstək",
         "Yaxında açılacaq məlumat xarakterli qrupumuza qoşulma"
       ]
     }
@@ -239,7 +241,7 @@
 
     var INTRO = "Global Volunteers Azerbaijan is a dynamic youth platform that has brought together over 7,000 young people and connects youth in Azerbaijan with international opportunities through mobility, non-formal education and volunteering.";
     var AREAS = [
-      ["Sending Partner & International Mobility", "Partnering as a sending organisation in Erasmus+ youth exchanges, European Solidarity Corps (ESC) volunteering projects, and international training courses to connect Azerbaijani youth with global opportunities."],
+      ["Sending Partner & International Mobility", "Partnering as a sending organisation in Erasmus+ youth exchanges and international training courses to connect Azerbaijani youth with global opportunities."],
       ["Volunteer Empowerment & Mentorship", "Organizing local training workshops, mentorship programs, and pre-departure orientation sessions to prepare volunteers for international experiences."],
       ["Global Engagement & Opportunities", "Organizing informational sessions on study abroad and volunteer initiatives, cultural exchange events, and networking activities to foster active citizenship and intercultural dialogue."]
     ];
