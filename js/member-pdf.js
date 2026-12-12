@@ -4,7 +4,7 @@
 (function(){
   "use strict";
 
-  var VER = "20261212a";
+  var VER = "20261212b";
   var MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
 
   var PACKS = {
@@ -14,8 +14,8 @@
       bullets: [
         "6 ay ərzində SALTO-Youth, Erasmus+ və digər beynəlxalq gənclər layihələri üzrə Sending Organisation dəstəyi",
         "Global Volunteers AZ Sending Organisation məlumatlarından istifadə",
-        "ESC layihəsinə qəbuldan sonra Sending Organisation üçün təşkilat tapmağa dəstək",
-        "Yaxında açılacaq məlumat xarakterli qrupumuza qoşulma"
+        "ESC layihəsinə qəbuldan sonra Sending Organisation üçün təşkilat tapmağa dəstək (ESC layihələrinə müraciət zamanı Sending Organisation tələb olunmur)",
+        "Məlumat xarakterli qrupumuza qoşulma"
       ]
     },
     year: {
@@ -25,8 +25,8 @@
         "1 il ərzində SALTO-Youth, Erasmus+ və digər beynəlxalq gənclər layihələri üzrə Sending Organisation dəstəyi",
         "Viza prosesi üzrə dəstək",
         "Global Volunteers AZ Sending Organisation məlumatlarından istifadə",
-        "ESC layihəsinə qəbuldan sonra Sending Organisation üçün təşkilat tapmağa dəstək",
-        "Yaxında açılacaq məlumat xarakterli qrupumuza qoşulma"
+        "ESC layihəsinə qəbuldan sonra Sending Organisation üçün təşkilat tapmağa dəstək (ESC layihələrinə müraciət zamanı Sending Organisation tələb olunmur)",
+        "Məlumat xarakterli qrupumuza qoşulma"
       ]
     }
   };
