@@ -25,14 +25,15 @@
       premium: {label: "Premium", initial: 100, projects: 2, tiers: [[1, 100], [2, 130]]},
       vip: {label: "VIP", initial: 130, projects: 4, tiers: [[1, 100], [2, 130], [3, 200]]}
     },
-    /* standalone services (site prices): the whole fee is paid up front, no projects and no final payment */
+    /* "Digər": projects outside SALTO/ESC (price entered by hand, final amount via the override), plus the standalone services (site prices, paid up front) */
     OTHER: {
+      project: {label: "Project application", initial: 0, projects: 1, tiers: []},
       letter: {label: "Motivation letter", initial: 25, projects: 0, tiers: []},
       cv: {label: "Europass CV", initial: 30, projects: 0, tiers: []},
       consult: {label: "Consultation", initial: 20, projects: 0, tiers: []}
     }
   };
-  var PROGRAMS = {SALTO: "SALTO Youth", ESC: "ESC", OTHER: "Standalone service"};
+  var PROGRAMS = {SALTO: "SALTO Youth", ESC: "ESC", OTHER: "Other"};
   var MPLANS = {
     y50: {name: "Yearly", amount: 50, months: 12},
     y45: {name: "Yearly, old price", amount: 45, months: 12},
@@ -594,7 +595,7 @@
     function opts(map, sel, labelFn){ return Object.keys(map).map(function(k){ return '<option value="' + k + '"' + (k === sel ? " selected" : "") + '>' + esc(labelFn ? labelFn(k) : (typeof map[k] === "string" ? map[k] : map[k].name)) + '</option>'; }).join(""); }
     function packOpts(program, sel){
       var P = PACKS[program] || {};
-      return Object.keys(P).map(function(k){ return '<option value="' + k + '"' + (k === sel ? " selected" : "") + '>' + P[k].label + ' — initial ' + both(P[k].initial) + '</option>'; }).join("") +
+      return Object.keys(P).map(function(k){ return '<option value="' + k + '"' + (k === sel ? " selected" : "") + '>' + P[k].label + (P[k].initial ? ' — initial ' + both(P[k].initial) : '') + '</option>'; }).join("") +
         '<option value="custom"' + (sel === "custom" ? " selected" : "") + '>Custom (enter the amount yourself)</option>';
     }
     function projRow(p){
@@ -613,12 +614,13 @@
       }).filter(function(p){ return p.link || p.deadline || p.selection || p.status !== "applied"; });
     }
     function syncProgram(){
-      var prog = F.querySelector("#c-prog"), wrap = F.querySelector("#c-projwrap"); if (!prog || !wrap) return;
-      wrap.style.display = prog.value === "OTHER" ? "none" : "";
+      /* every program, "Digər" included, can have project links, deadlines and selection dates */
+      var wrap = F.querySelector("#c-projwrap"); if (wrap) wrap.style.display = "";
     }
     function dueText(){
       var d = F.querySelector("#c-due"); if (!d) return;
-      if (F.querySelector("#c-prog").value === "OTHER") { d.textContent = "Standalone service: the whole fee is the initial payment. There are no projects and no final payment."; return; }
+      if (F.querySelector("#c-prog").value === "OTHER" && F.querySelector("#c-pack").value !== "project" && F.querySelector("#c-pack").value !== "custom") { d.textContent = "Standalone service: the whole fee is the initial payment. There is no final payment."; return; }
+      if (F.querySelector("#c-prog").value === "OTHER" && readAzn("c-fover") === null) { d.textContent = "Other project: there is no automatic final payment. Enter it in \"Final amount override\" if there is one."; return; }
       var o = {program: F.querySelector("#c-prog").value, pack: F.querySelector("#c-pack").value, projects: readProjects(), finalOverride: readAzn("c-fover"), finalPaid: readAzn("c-fpaid") || 0};
       var c = calc(o);
       d.textContent = "Accepted projects: " + c.accepted + ". Final payment: " + (c.due ? both(c.due) : "none") +
@@ -626,7 +628,7 @@
     }
     function applyPack(){
       var P = PACKS[F.querySelector("#c-prog").value] && PACKS[F.querySelector("#c-prog").value][F.querySelector("#c-pack").value];
-      if (P) setUsd("c-initial", P.initial);
+      if (P && P.initial) setUsd("c-initial", P.initial);
     }
 
     function openForm(rec, renewOf){
