@@ -129,7 +129,7 @@
     return "custom";
   }
   function normOrder(o){
-    var projects = entries(o.projects).map(function(e){ var p = e[1]; return {_k: e[0], link: p.link || "", status: p.status || "applied", deadline: p.deadline || "", selection: p.selection || "", notified: !!p.notified}; });
+    var projects = entries(o.projects).map(function(e){ var p = e[1]; return {_k: e[0], link: p.link || "", status: p.status || "applied", deadline: p.deadline || "", selection: p.selection || "", notified: !!p.notified, dlNotified: !!p.dlNotified}; });
     if (!projects.length && (o.link || o.status)) projects = [{_k: "0", link: o.link || "", status: o.status || "applied", deadline: o.deadline || "", selection: o.selection || "", notified: false}];
     var initial = o.initialAmount != null ? +o.initialAmount : (+o.amount || 0);
     var program = o.program || guessProgram(projects.length ? projects[0].link : "");
@@ -236,10 +236,18 @@
      late: the selection date has passed but the project is still "Applied" (the status needs updating) */
   function reminders(members, orders, t){
     t = t || today();
-    var due = [], soon = [], late = [];
+    var due = [], soon = [], late = [], later = [];
     orders.forEach(function(o){
       o.projects.forEach(function(p){
-        if (p.status !== "applied" || !isoOk(p.selection)) return;
+        if (p.status !== "applied") return;
+        if (!isoOk(p.selection)) {
+          /* no selection date yet: remind about the application deadline instead, until it has passed */
+          if (!isoOk(p.deadline) || p.dlNotified) return;
+          var n = dayDiff(t, p.deadline); if (n < 0) return;
+          var dl = {type: "deadline", id: o.id, key: p._k, name: o.name, phone: o.phone, link: p.link, date: p.deadline, days: n};
+          (n <= 1 ? due : n <= 7 ? soon : later).push(dl);
+          return;
+        }
         var d = dayDiff(t, p.selection);
         var it = {type: "selection", id: o.id, key: p._k, name: o.name, phone: o.phone, link: p.link, date: p.selection, days: d};
         if (d < 0) late.push(it);
@@ -254,8 +262,8 @@
       if (d <= 0 && d >= -7) due.push(it); else if (d >= 1 && d <= 7) soon.push(it);
     });
     function byDate(a, b){ return a.date.localeCompare(b.date); }
-    due.sort(byDate); soon.sort(byDate); late.sort(byDate);
-    return {due: due, soon: soon, late: late};
+    due.sort(byDate); soon.sort(byDate); late.sort(byDate); later.sort(byDate);
+    return {due: due, soon: soon, late: late, later: later};
   }
   function icsEsc(t){ return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
   function icsFold(line){ var out = [], i = 0; while (line.length - i > 60) { out.push(line.substr(i, 60)); i += 60; } out.push(line.substr(i)); return out.join("\r\n "); }
@@ -270,7 +278,13 @@
         "SUMMARY:" + icsEsc(summary), "DESCRIPTION:" + icsEsc(desc), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(summary), "TRIGGER:-PT0M", "END:VALARM", "END:VEVENT"]);
     }
     orders.forEach(function(o){ o.projects.forEach(function(p){
-      if (p.status !== "applied" || p.notified || !isoOk(p.selection)) return;
+      if (p.status !== "applied") return;
+      if (!isoOk(p.selection)) {
+        if (isoOk(p.deadline) && !p.dlNotified) add("dl-" + o.id + "-" + p._k, addDays(p.deadline, -1), "Deadline tomorrow: " + o.name,
+          "Application deadline: " + fmtDate(p.deadline) + "\nPhone: " + o.phone + (p.link ? "\nProject: " + p.link : ""));
+        return;
+      }
+      if (p.notified) return;
       add("sel-" + o.id + "-" + p._k, addDays(p.selection, -1), "Write to " + o.name + ": check email for the project response",
         "Selection date: " + fmtDate(p.selection) + "\nPhone: " + o.phone + (p.link ? "\nProject: " + p.link : "") + "\nTell them to check their email (and the spam folder) for the project response.");
     }); });
@@ -558,6 +572,9 @@
           var pj = m.projects.length ? Object.keys(STATUS).filter(function(k){ return cnt[k]; }).map(function(k){
             return badge(cnt[k] + " " + STATUS[k].toLowerCase(), k === "rejected" ? "bad" : k === "reserve" ? "warn" : k === "accepted" ? "ok" : "info");
           }).join(" ") : "—";
+          var dls = m.projects.filter(function(p){ return p.status === "applied" && !isoOk(p.selection) && isoOk(p.deadline) && daysTo(p.deadline) >= 0; })
+            .map(function(p){ return p.deadline; }).sort();
+          if (dls.length) { var left = daysTo(dls[0]); pj += '<br>' + badge("Deadline " + fmtDate(dls[0]) + " · " + (left === 0 ? "today" : left === 1 ? "tomorrow" : left + " days left"), left <= 1 ? "bad" : "warn"); }
           var fin = c.due <= 0 ? "—" : c.pending <= 0 ? badge("Received " + money(c.paid), "ok") : badge("Pending " + money(c.pending), "warn");
           h += '<td>' + esc(packLabel(m)) + '</td><td>' + pj + '</td><td>' + money(m.initialAmount) + '<small>' + (m.initialDate ? fmtDate(m.initialDate) + (m.initialEstimated ? " (estimated)" : "") : "no date") + '</small></td><td>' + fin + '</td><td>' + esc(ORG[m.org] || "") + '</td>';
         }
@@ -600,7 +617,7 @@
     }
     function projRow(p){
       p = p || {};
-      return '<div class="crm-proj" data-n="' + (p.notified ? "1" : "") + '" data-sel="' + esc(p.selection || "") + '"><input type="url" class="p-link" placeholder="Project link" maxlength="500" value="' + esc(p.link || "") + '">' +
+      return '<div class="crm-proj" data-n="' + (p.notified ? "1" : "") + '" data-sel="' + esc(p.selection || "") + '" data-dn="' + (p.dlNotified ? "1" : "") + '" data-dl="' + esc(p.deadline || "") + '"><input type="url" class="p-link" placeholder="Project link" maxlength="500" value="' + esc(p.link || "") + '">' +
         '<select class="p-status">' + opts(STATUS, p.status || "applied") + '</select>' +
         '<label>Deadline <input type="date" class="p-dl" value="' + esc(p.deadline || "") + '"></label>' +
         '<label>Selection <input type="date" class="p-sel" value="' + esc(p.selection || "") + '"></label>' +
@@ -610,6 +627,7 @@
       return Array.prototype.map.call(F.querySelectorAll(".crm-proj"), function(r){
         var sel = r.querySelector(".p-sel").value, p = {link: r.querySelector(".p-link").value.trim(), status: r.querySelector(".p-status").value, deadline: r.querySelector(".p-dl").value, selection: sel};
         if (r.getAttribute("data-n") === "1" && sel === r.getAttribute("data-sel")) p.notified = true;
+        if (r.getAttribute("data-dn") === "1" && p.deadline === r.getAttribute("data-dl")) p.dlNotified = true;
         return p;
       }).filter(function(p){ return p.link || p.deadline || p.selection || p.status !== "applied"; });
     }
@@ -765,10 +783,12 @@
     function remText(it){
       var d = it.days;
       if (it.type === "selection") return d === 1 ? "Selection tomorrow" : d === 0 ? "Selection today" : d > 1 ? "Selection in " + d + " days" : "Selection was " + (-d) + (d === -1 ? " day ago" : " days ago");
+      if (it.type === "deadline") return d === 0 ? "Deadline today" : d === 1 ? "Deadline tomorrow" : "Deadline in " + d + " days";
       return d === 0 ? "Membership ends today" : d > 0 ? "Membership ends in " + d + (d === 1 ? " day" : " days") : "Membership ended " + (-d) + (d === -1 ? " day ago" : " days ago");
     }
     function remAction(it, kind){
       if (it.type === "selection") return kind === "late" ? "The selection date has passed. Update the project status (Accepted, Reserve or Rejected)." : "Message them to check their email for the project response (and the spam folder).";
+      if (it.type === "deadline") return "Application deadline. Make sure the application has been submitted.";
       return it.days < 0 ? "The membership has ended. Follow up or extend it." : it.days === 0 ? "The membership ends today. Follow up or extend it." : "Follow up or extend it.";
     }
     /* the message that goes to the candidate is in Azerbaijani; it can be edited in WhatsApp before it is sent */
@@ -777,6 +797,7 @@
         var when = it.days === 0 ? "Bu gün" : it.days === 1 ? "Sabah" : fmtDate(it.date) + " tarixində";
         return "Salam, " + it.name + ". " + when + " müraciət etdiyiniz layihənin seçim nəticələri açıqlanır. Zəhmət olmasa e-poçtunuzu (spam qovluğunu da) yoxlayın." + (it.link ? "\nLayihə: " + it.link : "");
       }
+      if (it.type === "deadline") return "Salam, " + it.name + ". Layihəyə son müraciət tarixi " + fmtDate(it.date) + "-dir." + (it.link ? "\nLayihə: " + it.link : "");
       return "Salam, " + it.name + ". Sending Organization üzvlüyünüzün müddəti " + fmtDate(it.date) + " tarixində " + (it.days < 0 ? "bitib" : "bitir") + ". Yeniləmək istəsəniz bizə yazın.";
     }
     function remRow(it, kind){
@@ -785,7 +806,7 @@
       else {
         btns = '<a class="adm-btn" href="' + esc(waLink(it.phone, remMessage(it))) + '" target="_blank" rel="noopener">WhatsApp</a> ';
         if (it.type === "membership") btns += '<button type="button" class="adm-btn" data-ext="' + esc(it.id) + '">Extend</button> ';
-        if (kind === "due") btns += '<button type="button" class="adm-btn" data-done="' + (it.type === "selection" ? "sel" : "mem") + '" data-id="' + esc(it.id) + '" data-key="' + esc(it.key || "") + '">Done</button>';
+        if (kind === "due" || it.type === "deadline") btns += '<button type="button" class="adm-btn" data-done="' + (it.type === "selection" ? "sel" : it.type === "deadline" ? "dl" : "mem") + '" data-id="' + esc(it.id) + '" data-key="' + esc(it.key || "") + '">Done</button>';
       }
       return '<div class="crm-rem-row"><div><b>' + esc(it.name) + '</b> ' + badge(remText(it) + " · " + fmtDate(it.date), kind === "due" ? "warn" : kind === "late" ? "bad" : "info") +
         '<small>' + esc(remAction(it, kind)) + '</small><small>' + esc(it.phone) + (it.link ? ' · <a href="' + esc(it.link) + '" target="_blank" rel="noopener">project</a>' : '') + '</small></div>' +
@@ -800,8 +821,9 @@
         '<div class="st-card"><small>Selection passed, still Applied</small><b>' + rem.late.length + '</b></div></div>';
       h += sec("Due now", rem.due, "due", "Nothing is due right now.");
       h += sec("Coming up in the next 7 days", rem.soon, "soon", "Nothing in the next 7 days.");
+      if (rem.later.length) h += sec("Later application deadlines (no selection date yet)", rem.later, "soon", "");
       if (rem.late.length) h += sec("Selection date passed, status still Applied", rem.late, "late", "");
-      h += '<h3>Phone notifications</h3><p class="adm-note">Download the calendar file and open it on your phone or import it into Google Calendar or Apple Calendar. You get a calendar notification at 09:00 (Baku time) the day before each pending selection date and on the day each membership ends. Importing again later normally updates the same events instead of duplicating them.</p>' +
+      h += '<h3>Phone notifications</h3><p class="adm-note">Download the calendar file and open it on your phone or import it into Google Calendar or Apple Calendar. You get a calendar notification at 09:00 (Baku time) the day before each pending selection date (or application deadline, when there is no selection date) and on the day each membership ends. Importing again later normally updates the same events instead of duplicating them.</p>' +
         '<div class="adm-actions"><button type="button" class="adm-btn" id="crmIcs">Download calendar (.ics)</button></div>';
       pane.innerHTML = h;
     }
@@ -816,8 +838,8 @@
       }
       var done = b.getAttribute("data-done"), id = b.getAttribute("data-id");
       if (done) {
-        var path = done === "sel" ? "crm/support/" + id + "/projects/" + b.getAttribute("data-key") : "crm/members/" + id;
-        fs.update(fs.ref(db, path), done === "sel" ? {notified: true} : {endNotified: true}).then(function(){ msg("Marked as done."); return load(); }).catch(denied);
+        var path = done === "mem" ? "crm/members/" + id : "crm/support/" + id + "/projects/" + b.getAttribute("data-key");
+        fs.update(fs.ref(db, path), done === "sel" ? {notified: true} : done === "dl" ? {dlNotified: true} : {endNotified: true}).then(function(){ msg("Marked as done."); return load(); }).catch(denied);
         return;
       }
       var ext = b.getAttribute("data-ext"), edit = b.getAttribute("data-edit"), rec = null;
