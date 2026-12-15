@@ -1,13 +1,13 @@
 /* Paketlər bölməsində proqram seçimi: ESC / SALTO Youth.
-   Dil dəyişəndə (AZ ↔ EN) seçim qorunur. Link: #paketler-esc və ya #paketler-salto birbaşa uyğun paketləri açır. */
+   Defolt: SALTO Youth, sonra ESC. Dil dəyişəndə (AZ ↔ EN) seçim qorunur. Link: #paketler-esc və ya #paketler-salto birbaşa uyğun paketləri açır. */
 (function(){
   "use strict";
   var doc = document, app = doc.getElementById("app");
   if (!app) return;
 
-  var cur = "esc";
+  var cur = "salto";
   var hash = (location.hash || "").toLowerCase();
-  if (hash === "#paketler-salto") cur = "salto";
+  if (hash === "#paketler-esc") cur = "esc";
 
   function $$(s, r){ return Array.prototype.slice.call((r || app).querySelectorAll(s)); }
 
