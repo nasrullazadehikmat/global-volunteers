@@ -1,0 +1,76 @@
+/* Yeni İl 2027 teması. Bütün qaydalar html.gv-ny altındadır: sinif yoxdursa (11 yanvardan sonra, admin panel) heç nə dəyişmir.
+   Sinfi js/newyear.js qoyur. */
+
+/* ----- loqolar: şəffaf PNG, ağ dairə və qızılı halqa yoxdur ----- */
+html.gv-ny .brand-logo{background:none;box-shadow:none;border-radius:0;padding:0;width:44px;height:44px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));}
+html.gv-ny footer .brand-logo{width:34px;height:34px;box-shadow:none;}
+html.gv-ny .hero-logo{background:none;box-shadow:none;border-radius:0;padding:0;width:236px;height:236px;margin:-10px 0 10px -8px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35));}
+@media(max-width:720px){ html.gv-ny .hero-logo{width:200px;height:200px;} html.gv-ny .brand-logo{width:40px;height:40px;} }
+
+/* ----- qar (canvas) və fişəng: kliklərə mane olmur ----- */
+.ny-snow,.ny-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;}
+.ny-fx{z-index:46;}
+.ny-snow{opacity:.85;}
+
+/* ----- qarı söndür / yandır düyməsi ----- */
+.ny-snow-btn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+  background:rgba(10,27,77,.82);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px -6px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:transform .18s ease,opacity .18s ease;}
+.ny-snow-btn:hover{transform:scale(1.08);}
+.ny-snow-btn:focus-visible{outline:2px solid #FFC531;outline-offset:2px;}
+.ny-snow-btn.off{opacity:.6;}
+.ny-snow-btn.off span{position:relative;}
+.ny-snow-btn.off span::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:#FF5A6E;transform:rotate(-45deg);border-radius:2px;}
+body.modal-open .ny-snow-btn{display:none;}
+
+/* ----- header altında yanıb-sönən işıqlar ----- */
+html.gv-ny header.site{position:sticky;}
+.ny-lights{position:absolute;left:0;right:0;bottom:-9px;height:16px;display:flex;justify-content:space-around;pointer-events:none;overflow:hidden;
+  background:radial-gradient(120% 16px at 50% -6px,transparent 9px,rgba(255,255,255,.28) 10px,transparent 11px) 0 0/48px 16px repeat-x;}
+.ny-lights i{width:7px;height:10px;margin-top:3px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;position:relative;
+  animation:nyBlink 2.4s ease-in-out infinite;animation-delay:calc(var(--i) * -0.37s);}
+.ny-lights i::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:3px;background:#5b6b8c;border-radius:1px;}
+.ny-lights i.r{background:#FF4D5E;color:#FF4D5E;}
+.ny-lights i.g{background:#3FCF74;color:#3FCF74;}
+.ny-lights i.y{background:#FFC531;color:#FFC531;}
+.ny-lights i.b{background:#6FA2FF;color:#6FA2FF;}
+@keyframes nyBlink{0%,100%{opacity:1;box-shadow:0 0 8px 1px currentColor;}50%{opacity:.35;box-shadow:0 0 0 0 currentColor;}}
+
+/* ----- hero təbriki ----- */
+.ny-greet{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:7px 16px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(255,77,94,.16),rgba(255,197,49,.16),rgba(63,207,116,.16));border:1px solid rgba(255,197,49,.45);
+  font-weight:800;font-size:1.02rem;letter-spacing:.2px;color:#FFF4D6;}
+.ny-greet-t{background:linear-gradient(100deg,#FFE7A3 0%,#FFC531 35%,#FFFFFF 50%,#FFC531 65%,#FFE7A3 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:nyShimmer 4.5s linear infinite;}
+.ny-greet .sp{position:absolute;font-style:normal;color:#FFC531;font-size:11px;pointer-events:none;animation:nyTwinkle 2.6s ease-in-out infinite;}
+.ny-greet .s1{top:-8px;left:10px;}
+.ny-greet .s2{top:-6px;right:14px;animation-delay:-.9s;font-size:9px;}
+.ny-greet .s3{bottom:-8px;right:46%;animation-delay:-1.7s;color:#fff;}
+@keyframes nyShimmer{0%{background-position:100% 0;}100%{background-position:-150% 0;}}
+@keyframes nyTwinkle{0%,100%{opacity:.15;transform:scale(.6) rotate(0);}50%{opacity:1;transform:scale(1.15) rotate(25deg);}}
+
+/* ----- kartların və düymələrin üstündə yüngül qar ----- */
+html.gv-ny .pkg::before,html.gv-ny .prj::before{content:"";position:absolute;left:14px;right:14px;top:-7px;height:14px;pointer-events:none;z-index:2;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14'%3E%3Cpath d='M0 14V8C3 3 8 2 12 5C16 1 23 0 27 4C31 1 37 1 40 5C44 2 51 1 54 5C57 3 59 4 60 6V14Z' fill='%23fff'/%3E%3C/svg%3E") 0 0/60px 14px repeat-x;
+  border-radius:0 0 6px 6px;filter:drop-shadow(0 2px 2px rgba(60,90,150,.3));}
+html.gv-ny .pkg .ribbon{z-index:3;}
+html.gv-ny .prj .fav-btn{z-index:3;}
+html.gv-ny .pkg{border-top:3px solid transparent;background:linear-gradient(var(--white),var(--white)) padding-box,linear-gradient(90deg,#FF4D5E,#FFC531,#3FCF74) border-box;}
+html.gv-ny .pkg.featured{border-left-color:var(--teal);border-right-color:var(--teal);border-bottom-color:var(--teal);}
+html.gv-ny .btn-primary,html.gv-ny .nav-cta{position:relative;}
+html.gv-ny .btn-primary::before,html.gv-ny .nav-cta::before{content:"";position:absolute;left:16%;right:16%;top:0;height:7px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='7'%3E%3Cpath d='M0 0H40V3C37 6 33 6 30 4C27 7 22 7 19 4C16 6 12 7 9 4C6 6 2 6 0 3Z' fill='%23fff'/%3E%3C/svg%3E") 0 0/40px 7px repeat-x;
+  opacity:.95;filter:drop-shadow(0 1px 1px rgba(10,27,77,.25));}
+
+/* ----- bayram rəngləri (mövcud göy dizayna uyğun, az dozada) ----- */
+html.gv-ny .progress{background:linear-gradient(90deg,#FF4D5E,#FFC531,#3FCF74);}
+html.gv-ny footer{border-top:3px solid transparent;border-image:linear-gradient(90deg,#FF4D5E,#FFC531,#3FCF74) 1;}
+
+/* ----- sekme gizlidirsə, hərəkət azaldılıbsa: animasiya yoxdur ----- */
+html.ny-paused .ny-lights i,html.ny-paused .ny-greet-t,html.ny-paused .ny-greet .sp{animation-play-state:paused;}
+@media (prefers-reduced-motion: reduce){
+  .ny-lights i,.ny-greet-t,.ny-greet .sp{animation:none !important;}
+  .ny-lights i{box-shadow:0 0 6px 1px currentColor;}
+  .ny-greet-t{background-position:30% 0;}
+  .ny-snow,.ny-fx,.ny-snow-btn{display:none !important;}
+}
