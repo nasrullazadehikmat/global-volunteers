@@ -552,7 +552,7 @@
         var extra = tab === "support" ? m.projects.map(function(p){ return p.link; }).join(" ") : (m.note || "");
         return (m.name + " " + m.phone + " " + (m.email || "") + " " + extra).toLowerCase().indexOf(ql) >= 0;
       });
-      if (tab === "members") list.sort(function(a, b){ return (a.endDate || "9999").localeCompare(b.endDate || "9999"); });
+      if (tab === "members") list.sort(function(a, b){ return (b.startDate || "").localeCompare(a.startDate || "") || (b.paidDate || "").localeCompare(a.paidDate || ""); }); /* newest member first */
       else list.sort(function(a, b){ return (b.initialDate || "").localeCompare(a.initialDate || ""); });
       var out = $("#crmList");
       if (!list.length) { out.innerHTML = '<p class="adm-note">' + (loaded ? "Nothing found." : "Loading…") + '</p>'; return; }
