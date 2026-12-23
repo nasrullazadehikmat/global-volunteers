@@ -16,14 +16,14 @@
   /* site prices (index.html, Packages), in AZN. tiers: [minimum accepted projects, final payment] */
   var PACKS = {
     SALTO: {
-      standard: {label: "Standard", initial: 50, projects: 1, tiers: [[1, 100]]},
-      premium: {label: "Premium", initial: 80, projects: 2, tiers: [[1, 100], [2, 170]]},
-      vip: {label: "VIP", initial: 150, projects: 5, tiers: [[1, 100], [2, 170]]}
+      standard: {label: "Standard", initial: 50, projects: 1, tiers: [[1, 70]]},
+      premium: {label: "Premium", initial: 80, projects: 2, tiers: [[1, 70], [2, 120]]},
+      vip: {label: "VIP", initial: 150, projects: 5, tiers: [[1, 70], [2, 150]]}
     },
     ESC: {
-      standard: {label: "Standard", initial: 80, projects: 1, tiers: [[1, 100]]},
-      premium: {label: "Premium", initial: 100, projects: 2, tiers: [[1, 100], [2, 130]]},
-      vip: {label: "VIP", initial: 130, projects: 4, tiers: [[1, 100], [2, 130], [3, 200]]}
+      standard: {label: "Standard", initial: 80, projects: 1, tiers: [[1, 70]]},
+      premium: {label: "Premium", initial: 100, projects: 2, tiers: [[1, 70], [2, 100]]},
+      vip: {label: "VIP", initial: 130, projects: 4, tiers: [[1, 70], [2, 100], [3, 170]]}
     },
     /* "Digər": projects outside SALTO/ESC (price entered by hand, final amount via the override), plus the standalone services (site prices, paid up front) */
     OTHER: {
