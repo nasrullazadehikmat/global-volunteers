@@ -193,19 +193,23 @@
     bg.alt = ""; bg.setAttribute("aria-hidden", "true"); bg.loading = "lazy"; bg.referrerPolicy = "no-referrer"; bg.src = src;
     return bg;
   }
+  /* bu ölkələrin layihələrində həmişə saytın öz ölkə şəkli göstərilir */
+  var COUNTRY_IMG = {"germany": "images/countries/germany.png", "almaniya": "images/countries/germany.png",
+    "bulgaria": "images/countries/bulgaria.png", "bolqarıstan": "images/countries/bulgaria.png"};
   function cover(p){
     var box = el("div", "prj-cover");
+    var src = COUNTRY_IMG[String(p.country || "").trim().toLowerCase()] || p.image;
     function blank(){
       box.textContent = ""; box.classList.add("empty");
       box.appendChild(el("span", "prj-cover-prog", p.program === "ESC" ? "ESC" : p.program === "OTHER" ? "Erasmus+" : "SALTO Youth"));
       box.appendChild(el("span", "prj-cover-name", p.country ? cName(p.country) : "Erasmus+"));
     }
-    if (!p.image) { blank(); return box; }
+    if (!src) { blank(); return box; }
     var im = el("img");
     im.alt = p.title; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
     im.addEventListener("error", blank);
-    im.src = p.image;
-    box.appendChild(backdrop(p.image));
+    im.src = src;
+    box.appendChild(backdrop(src));
     box.appendChild(im);
     return box;
   }
