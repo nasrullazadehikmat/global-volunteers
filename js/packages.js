@@ -31,6 +31,11 @@
     if (tab) show(tab.getAttribute("data-prog"));
   });
 
+  /* "Paketlərə bax" və menyudakı "Paketlər" həmişə SALTO Youth ilə açılır (əvvəl ESC seçilsə belə) */
+  doc.addEventListener("click", function(e){
+    if (e.target.closest && e.target.closest('a[href="#paketler"]')) show("salto");
+  });
+
   /* oxlar, Home, End ilə tab-lar arasında keçid (ARIA tabs) */
   app.addEventListener("keydown", function(e){
     var tab = e.target.closest ? e.target.closest(".prog-tab") : null;
