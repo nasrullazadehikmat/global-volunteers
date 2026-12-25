@@ -71,6 +71,27 @@
   }
 
   /* ---------- map ---------- */
+  /* ölkə adları bir-birinin və nöqtələrin üstünə düşməsin: altda yer yoxdursa üstə, sağa və ya sola keçir */
+  function placeLabels(lbls, bakuTxt, ba){
+    var L0 = Array.prototype.slice.call(lbls.childNodes), placed = [];
+    var dots = L0.map(function(l){ return {o: l, x: l._c[0] - l._r - 1, y: l._c[1] - l._r - 1, w: 2 * l._r + 2, h: 2 * l._r + 2}; });
+    try {
+      var bb = bakuTxt.getBBox(), bx = +ba[0], by = +ba[1]; placed.push({x: bx - 7, y: by + bb.y, w: bb.width + bb.x + 7, h: bb.height});
+      function hit(a, b){ return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); }
+      L0.forEach(function(l){
+        var x = l._c[0], y = l._c[1], r = l._r, best = null;
+        [["middle", x, y + r + 12], ["middle", x, y - r - 5], ["start", x + r + 4, y + 3.6], ["end", x - r - 4, y + 3.6]].forEach(function(o){
+          l.setAttribute("text-anchor", o[0]); l.setAttribute("x", o[1]); l.setAttribute("y", o[2]);
+          var g = l.getBBox(), b = {x: g.x, y: g.y, w: g.width, h: g.height}, s = 0;
+          placed.forEach(function(q){ s += hit(b, q); });
+          dots.forEach(function(q){ if (q.o !== l) s += hit(b, q); });
+          if (!best || s < best.s - 0.5) best = {s: s, o: o, b: b};
+        });
+        l.setAttribute("text-anchor", best.o[0]); l.setAttribute("x", best.o[1]); l.setAttribute("y", best.o[2]);
+        placed.push(best.b);
+      });
+    } catch(e){}
+  }
   function drawMap(){
     var box = $("#gvMap"), t = T(), by = byCountry();
     box.textContent = "";
@@ -102,7 +123,7 @@
         if (n > 1) { var tx = sv("text", {"class": "num", y: 3.6, "text-anchor": "middle"}); tx.textContent = n; pin.appendChild(tx); }
         pin.style.animationDelay = (i * 70 + 200) + "ms";
         pins.appendChild(pin);
-        var lb = sv("text", {"class": "gv-lbl", x: c.c[0], y: c.c[1] + (n > 1 ? 21 : 18), "text-anchor": "middle"}); lb.textContent = GV.cName(c.k); lbls.appendChild(lb);
+        var lb = sv("text", {"class": "gv-lbl", x: c.c[0], y: c.c[1] + (n > 1 ? 21 : 18), "text-anchor": "middle"}); lb.textContent = GV.cName(c.k); lb._r = n > 1 ? 9 : 5.5; lb._c = c.c; lbls.appendChild(lb);
         if (!reduce) {
           var dx = c.c[0] - ba[0], dy = c.c[1] - ba[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
           var qx = (ba[0] + c.c[0]) / 2 + dy / len * len * 0.18 * (dx > 0 ? 1 : -1), qy = (ba[1] + c.c[1]) / 2 - Math.abs(dx / len) * len * 0.18 - 10;
@@ -124,6 +145,7 @@
     stage.appendChild(svg);
     var tip = el("div", "gv-tip"); tip.id = "gvTip"; tip.hidden = true; stage.appendChild(tip);
     box.appendChild(stage);
+    placeLabels(lbls, bt, ba);
     var lg = el("div", "gv-legend");
     lg.innerHTML = '<span><i class="lg1"></i>' + t.legOpen + '</span><span><i class="lg2"></i>' + t.from + '</span><span><i class="lg3">✈</i>' + t.legFly + '</span>';
     box.appendChild(lg);

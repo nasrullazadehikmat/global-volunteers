@@ -162,9 +162,21 @@
      PROJECTS (public list, read from Firebase Realtime Database through its REST API)
      ===================================================================== */
   var WA_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.29-.15-1.7-.84-1.97-.93-.26-.1-.46-.15-.65.15-.19.29-.75.93-.92 1.12-.17.19-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.43-.86-.76-1.44-1.71-1.6-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.19-.29.29-.48.1-.19.05-.36-.02-.51-.07-.15-.65-1.57-.9-2.15-.24-.57-.48-.5-.65-.5-.17-.01-.36-.01-.56-.01-.19 0-.51.07-.78.36-.26.29-1.02 1-1.02 2.43s1.05 2.82 1.19 3.01c.15.19 2.06 3.15 5 4.42.7.3 1.24.48 1.67.61.7.22 1.34.19 1.84.12.56-.08 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.37-.07-.12-.26-.19-.55-.34z"/><path d="M12.02 2C6.5 2 2 6.48 2 12c0 1.85.5 3.65 1.44 5.23L2 22l4.9-1.28A9.96 9.96 0 0 0 12.02 22C17.55 22 22 17.52 22 12S17.55 2 12.02 2zm0 18.18c-1.63 0-3.23-.44-4.62-1.27l-.33-.2-3.16.83.84-3.08-.22-.32A8.17 8.17 0 0 1 3.82 12c0-4.53 3.68-8.2 8.2-8.2s8.19 3.67 8.19 8.2-3.67 8.18-8.19 8.18z"/></svg>';
-  var COUNTRIES = [["Albania", "Albaniya"], ["Algeria", "Əlcəzair"], ["Armenia", "Ermənistan"], ["Austria", "Avstriya"], ["Azerbaijan", "Azərbaycan"], ["Belarus", "Belarus"], ["Belgium", "Belçika"], ["Bosnia and Herzegovina", "Bosniya və Herseqovina"], ["Bulgaria", "Bolqarıstan"], ["Croatia", "Xorvatiya"], ["Cyprus", "Kipr"], ["Czechia", "Çexiya"], ["Denmark", "Danimarka"], ["Egypt", "Misir"], ["Estonia", "Estoniya"], ["Finland", "Finlandiya"], ["France", "Fransa"], ["Georgia", "Gürcüstan"], ["Germany", "Almaniya"], ["Greece", "Yunanıstan"], ["Hungary", "Macarıstan"], ["Iceland", "İslandiya"], ["India", "Hindistan"], ["Ireland", "İrlandiya"], ["Israel", "İsrail"], ["Italy", "İtaliya"], ["Jordan", "İordaniya"], ["Kazakhstan", "Qazaxıstan"], ["Kosovo", "Kosovo"], ["Kyrgyzstan", "Qırğızıstan"], ["Latvia", "Latviya"], ["Lebanon", "Livan"], ["Liechtenstein", "Lixtenşteyn"], ["Lithuania", "Litva"], ["Luxembourg", "Lüksemburq"], ["Malta", "Malta"], ["Moldova", "Moldova"], ["Montenegro", "Monteneqro"], ["Morocco", "Mərakeş"], ["Netherlands", "Niderland"], ["Nigeria", "Nigeriya"], ["North Macedonia", "Şimali Makedoniya"], ["Norway", "Norveç"], ["Palestine", "Fələstin"], ["Poland", "Polşa"], ["Portugal", "Portuqaliya"], ["Romania", "Rumıniya"], ["Serbia", "Serbiya"], ["Slovakia", "Slovakiya"], ["Slovenia", "Sloveniya"], ["Spain", "İspaniya"], ["Sweden", "İsveç"], ["Switzerland", "İsveçrə"], ["Tajikistan", "Tacikistan"], ["Tunisia", "Tunis"], ["Turkey", "Türkiyə"], ["Ukraine", "Ukrayna"], ["United Kingdom", "Birləşmiş Krallıq"], ["Uzbekistan", "Özbəkistan"], ["Online", "Onlayn"], ["Multiple countries", "Bir neçə ölkə"]];
+  var COUNTRIES = [["Albania", "Albaniya"], ["Algeria", "Əlcəzair"], ["Armenia", "Ermənistan"], ["Austria", "Avstriya"], ["Azerbaijan", "Azərbaycan"], ["Belarus", "Belarus"], ["Belgium", "Belçika"], ["Bosnia and Herzegovina", "Bosniya və Herseqovina"], ["Bulgaria", "Bolqarıstan"], ["Croatia", "Xorvatiya"], ["Cyprus", "Kipr"], ["Czechia", "Çexiya"], ["Denmark", "Danimarka"], ["Egypt", "Misir"], ["Estonia", "Estoniya"], ["Finland", "Finlandiya"], ["France", "Fransa"], ["Georgia", "Gürcüstan"], ["Germany", "Almaniya"], ["Greece", "Yunanıstan"], ["Hungary", "Macarıstan"], ["Iceland", "İslandiya"], ["India", "Hindistan"], ["Ireland", "İrlandiya"], ["Israel", "İsrail"], ["Italy", "İtaliya"], ["Jordan", "İordaniya"], ["Kazakhstan", "Qazaxıstan"], ["Kosovo", "Kosovo"], ["Kyrgyzstan", "Qırğızıstan"], ["Latvia", "Latviya"], ["Lebanon", "Livan"], ["Liechtenstein", "Lixtenşteyn"], ["Lithuania", "Litva"], ["Luxembourg", "Lüksemburq"], ["Malta", "Malta"], ["Moldova", "Moldova"], ["Montenegro", "Monteneqro"], ["Morocco", "Mərakeş"], ["Netherlands", "Niderland"], ["Nigeria", "Nigeriya"], ["North Macedonia", "Şimali Makedoniya"], ["Norway", "Norveç"], ["Palestine", "Fələstin"], ["Poland", "Polşa"], ["Portugal", "Portuqaliya"], ["Romania", "Rumıniya"], ["Serbia", "Serbiya"], ["Slovakia", "Slovakiya"], ["Slovenia", "Sloveniya"], ["Spain", "İspaniya"], ["Sweden", "İsveç"], ["Switzerland", "İsveçrə"], ["Tajikistan", "Tacikistan"], ["Tunisia", "Tunis"], ["Turkey", "Türkiyə"], ["Ukraine", "Ukrayna"], ["United Kingdom", "Birləşmiş Krallıq"], ["United States", "ABŞ"], ["Uzbekistan", "Özbəkistan"], ["Online", "Onlayn"], ["Multiple countries", "Bir neçə ölkə"]];
   var cEN2AZ = {};
   COUNTRIES.forEach(function(c){ cEN2AZ[c[0]] = c[1]; });
+  /* eyni ölkənin fərqli yazılışlarını ("Amerika"/"ABŞ", "Türkiye"/"Türkiyə") bir ada gətirir ki, süzgəc və xəritə düzgün saysın */
+  var C_ALIAS = {"amerika": "United States", "abş": "United States", "amerika birləşmiş ştatları": "United States", "usa": "United States", "us": "United States", "united states of america": "United States",
+    "türkiye": "Turkey", "turkiye": "Turkey", "czech republic": "Czechia", "uk": "United Kingdom", "the netherlands": "Netherlands", "holland": "Netherlands"};
+  function normCountry(v){
+    v = (v || "").trim();
+    var low = v.toLowerCase();
+    if (C_ALIAS.hasOwnProperty(low)) return C_ALIAS[low];
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      if (COUNTRIES[i][0].toLowerCase() === low || COUNTRIES[i][1].toLowerCase() === low) return COUNTRIES[i][0];
+    }
+    return v;
+  }
   function cName(v){ return (L() === "az" && cEN2AZ[v]) ? cEN2AZ[v] : v; }
 
   var state = { status: CONFIG.FIREBASE.databaseURL ? "loading" : "off", items: [], q: "", program: "", country: "", costs: "", expired: false, focus: "", scrolled: false, limit: 3, fav: false };
@@ -253,7 +265,7 @@
           var f = j[id];
           if (!f || typeof f !== "object") return;
           items.push({
-            id: id, title: str(f.title), program: str(f.program), country: str(f.country),
+            id: id, title: str(f.title), program: str(f.program), country: normCountry(str(f.country)),
             deadline: str(f.deadline), start: str(f.startDate), end: str(f.endDate),
             link: str(f.link), costs: str(f.costs), about: str(f.about), image: safeImg(f.image),
             sendingOrg: str(f.program) === "ESC" ? false : f.sendingOrg !== false, appFee: f.appFee === true, appFeeAmount: str(f.appFeeAmount)
@@ -622,14 +634,6 @@
         });
       }
 
-      function normCountry(v){
-        v = (v || "").trim();
-        var low = v.toLowerCase();
-        for (var i = 0; i < COUNTRIES.length; i++) {
-          if (COUNTRIES[i][0].toLowerCase() === low || COUNTRIES[i][1].toLowerCase() === low) return COUNTRIES[i][0];
-        }
-        return v;
-      }
 
       function dash(user){
         var opts = COUNTRIES.map(function(c){ return '<option value="' + c[0] + '" label="' + c[1] + '"></option>'; }).join("");

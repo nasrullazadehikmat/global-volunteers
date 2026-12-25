@@ -917,8 +917,13 @@
   .telim-exp b{color:var(--ink);font-weight:600;}
   .telim-card .member-more{display:block;}
   @media(max-width:560px){.telim-exp ul{grid-template-columns:1fr;}}
-  /* başlıqda "Üzv ol"un altından asılan düymə */
-  .telim-join{position:absolute;top:calc(100% + 10px);right:max(24px,calc((100% - 1180px)/2 + 24px));z-index:1;background:#fff;color:#0A1B4D;border:2px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:.88rem;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 10px 22px -10px rgba(10,27,77,.6);transition:background .18s ease,transform .18s ease;}
+  /* "Üzv ol"un altındakı düymə: hero ilə birlikdə sürüşür, aşağıdakı məzmunun üstünü örtmür */
+  .telim-join{position:absolute;top:14px;right:max(24px,calc((100% - 1180px)/2 + 24px));z-index:3;background:#fff;color:#0A1B4D;border:2px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:.88rem;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 10px 22px -10px rgba(10,27,77,.6);transition:background .18s ease,transform .18s ease;}
   .telim-join:hover,.telim-join:focus-visible{background:var(--gold);transform:translateY(-2px);}
   .gv-telim-over .telim-join{display:none;}
   @media(max-width:520px){.telim-join{right:16px;}}
+  .telim-flag{display:inline-block;width:20px;height:15px;border-radius:2px;vertical-align:-2px;margin-right:3px;box-shadow:0 0 0 1px rgba(10,27,77,.15);}
+  .nav-links{align-items:center;}
+  @media(max-width:1120px){.nav-links{display:none;}}
+  @media(max-width:560px){.gv-lbls{display:none;}}
+  @media(max-width:350px){.nav-right{gap:5px;}.nav-cta.member{padding:9px 11px;}}
