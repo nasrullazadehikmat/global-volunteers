@@ -906,3 +906,14 @@
   a.member-off:hover{transform:none !important;}
   a.member-off svg{display:none;}
   .member-soon{font-size:.78em;font-weight:700;margin-left:6px;white-space:nowrap;opacity:.85;}
+
+  /* ===== ONLAYN TƏLİM (2 yanvar 2027) ===== */
+  .telim-sec{padding:12px 0 28px;}
+  .gv-telim-over .telim-sec{display:none;}
+  .telim-card{border:2px solid var(--gold);box-shadow:0 24px 48px -32px rgba(10,27,77,.5);}
+  .telim-exp{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);}
+  .telim-exp-t{font-size:.88rem;font-weight:700;margin-bottom:10px;}
+  .telim-exp ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 20px;font-size:.88rem;color:var(--ink-soft);}
+  .telim-exp b{color:var(--ink);font-weight:600;}
+  .telim-card .member-more{display:block;}
+  @media(max-width:560px){.telim-exp ul{grid-template-columns:1fr;}}
