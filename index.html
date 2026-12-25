@@ -32,8 +32,9 @@
   fetch(url, {method: "HEAD", cache: "no-store"}).then(function(r){
     var lm = r.ok && r.headers.get("last-modified"), t = lm ? Date.parse(lm) : NaN;
     if (!(t > mine + 1000)) return;
-    try { if (sessionStorage.getItem("gv-fresh") === lm) return; sessionStorage.setItem("gv-fresh", lm); } catch(e){ return; }
-    return fetch(url, {cache: "reload"}).then(function(x){ return x.text(); }).then(function(){ location.reload(); });
+    /* dövrəyə düşməsin: 20 saniyədə ən çoxu bir yeniləmə */
+    try { if (Date.now() - (+sessionStorage.getItem("gv-fresh") || 0) < 20000) return; sessionStorage.setItem("gv-fresh", Date.now()); } catch(e){ return; }
+    location.reload();
   }).catch(function(){});
 })();
 </script>
