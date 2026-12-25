@@ -24,6 +24,19 @@
 <link rel="stylesheet" href="css/style.css?v=20261225c">
 <link rel="stylesheet" href="css/newyear.css?v=20261216b">
 <script src="js/newyear.js?v=20261216b"></script>
+<script>
+/* Hostinq bu səhifəni brauzerdə 30 gün keşləyir. Serverdə daha yeni versiya varsa, onu götürüb səhifəni bir dəfə yeniləyirik. */
+(function(){
+  if (!window.fetch || location.protocol === "file:") return;
+  var url = location.href.split("#")[0], mine = Date.parse(document.lastModified);
+  fetch(url, {method: "HEAD", cache: "no-store"}).then(function(r){
+    var lm = r.ok && r.headers.get("last-modified"), t = lm ? Date.parse(lm) : NaN;
+    if (!(t > mine + 1000)) return;
+    try { if (sessionStorage.getItem("gv-fresh") === lm) return; sessionStorage.setItem("gv-fresh", lm); } catch(e){ return; }
+    return fetch(url, {cache: "reload"}).then(function(x){ return x.text(); }).then(function(){ location.reload(); });
+  }).catch(function(){});
+})();
+</script>
 </head>
 <body>
 <div id="app">
