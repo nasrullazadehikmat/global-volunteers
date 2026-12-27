@@ -349,9 +349,6 @@
       var nb = el("button", "linklike", t("pj_so_more"));
       nb.type = "button"; nb.setAttribute("data-open", "sendingOrgModal");
       note.appendChild(nb);
-      var mem = el("a", "linklike member-link", "★ " + t("pj_member"));
-      mem.href = "https://wa.me/" + CONFIG.WA_NUMBER + "?text=" + t("member_wa"); mem.target = "_blank"; mem.rel = "noopener";
-      note.appendChild(document.createTextNode(" ")); note.appendChild(mem);
       c.appendChild(note);
     }
     if (p.appFee) {

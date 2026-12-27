@@ -927,3 +927,6 @@
   @media(max-width:1120px){.nav-links{display:none;}}
   @media(max-width:560px){.gv-lbls{display:none;}}
   @media(max-width:350px){.nav-right{gap:5px;}.nav-cta.member{padding:9px 11px;}}
+
+  /* Üzvlük dayandırılıb: banner olmadığı üçün hero-nun altındakı boşluq azaldılıb */
+  .hero{padding-bottom:58px;}

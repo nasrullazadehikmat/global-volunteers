@@ -40,7 +40,7 @@ Global Volunteers puts everything in one place:
 - **Privacy-friendly counters** — total visits per day, project views, and clicks on "Dəstək al", "Üzv ol", packages and WhatsApp. No cookies and no personal data; the admin panel shows the numbers under *Statistika*. Needs the `stats` rules from `firebase-rules.json`.
 - **Animated boarding-pass hero** that rotates through European destinations.
 - **Contact form** that sends by e-mail (Formspree) or falls back to a ready-made WhatsApp message.
-- **Information dialogs:** Sending Organization membership, About us, FAQ, Terms and refunds, Privacy policy.
+- **Information dialogs:** Sending Organization, About us, FAQ, Terms and refunds, Privacy policy.
 
 ![Project explorer with search and filters](images/projects.png)
 
