@@ -22,9 +22,9 @@
 <script>try{var t=localStorage.getItem("gv-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>if(Date.now()>=Date.parse("2027-01-02T22:00:00+04:00"))document.documentElement.classList.add("gv-telim-over")</script>
 <link rel="stylesheet" href="css/style.css?v=20261228a">
-<link rel="stylesheet" href="css/app.css?v=20261228a">
+<link rel="stylesheet" href="css/app.css?v=20261228b">
 <link rel="stylesheet" href="css/newyear.css?v=20261228a">
-<script src="js/router.js?v=20261228a"></script>
+<script src="js/router.js?v=20261228b"></script>
 <script src="js/newyear.js?v=20261228a"></script>
 <script>
 /* Hostinq bu səhifəni brauzerdə 30 gün keşləyir. Serverdə daha yeni versiya varsa, onu götürüb səhifəni bir dəfə yeniləyirik. */
@@ -146,7 +146,8 @@
       </select>
       <label class="chk"><input type="checkbox" id="prjExpired"> Müddəti bitmişləri göstər</label>
     </div>
-    <div class="prog-note" data-note="ESC" hidden><p>ESC müraciətinizi biz hazırlaya bilərik.</p><a class="btn-line" href="#paketler">ESC paketlərinə bax</a></div>
+    <div class="prog-note" data-note="ESC" hidden><p>ESC müraciətinizi biz hazırlaya bilərik.</p><a class="btn-line" href="#paketler-esc">ESC paketlərinə bax</a></div>
+    <div class="prog-note" data-note="OTHER" hidden><p>Forum və summit müraciətinizi biz hazırlaya bilərik.</p><a class="btn-line" href="#paketler-forum">Şərtlərə bax</a></div>
     <div class="prog-note" data-note="SALTO" hidden><p>Müraciəti özünüz edirsiniz. Müraciət üçün Sending Organization tələb olunur. <button type="button" class="linklike" data-open="sendingOrgModal">Bu nədir?</button></p></div>
     <div class="prj-bar">
       <div class="prj-count" id="prjCount" role="status" aria-live="polite"></div>
@@ -166,7 +167,10 @@
 <!-- ==================== 3. PAKETLƏR ==================== -->
 <div class="screen" data-screen="paketler">
   <div class="wrap">
-    <div class="screen-h"><h1 tabindex="-1">ESC paketləri</h1><p>Neçə layihəyə müraciət etmək istəyirsiniz? Layihəni özünüz seçə bilərsiniz və ya biz profilinizə uyğun tapırıq.</p></div>
+    <div class="screen-h"><h1 tabindex="-1">Paketlər</h1></div>
+    <nav class="seg pkg-seg" aria-label="Paket növü"><a href="#paketler-esc" data-pkgs-to="esc">ESC könüllülük</a><a href="#paketler-forum" data-pkgs-to="forum">Forum və summit</a></nav>
+    <div class="pkgs" data-pkgs="esc">
+    <p class="pkgs-p">Neçə layihəyə müraciət etmək istəyirsiniz? Layihəni özünüz seçə bilərsiniz və ya biz profilinizə uyğun tapırıq.</p>
     <!-- Kartları js/packages.js qurur, qiymətlər js/prices.js-dədir -->
     <div class="pkg-grid" id="escPkgs"></div>
     <p class="fine" id="slotsNote"><span id="slotsText">Qeyd: Keyfiyyətli motivasiya məktubları yazmaq və hər bir müraciətçiyə fərdi vaxt ayırmaq üçün <b>aylıq müraciət limitimiz məhduddur</b>.</span></p>
@@ -198,7 +202,34 @@
         <p class="fine"><b>Video təlimat:</b> qəbul almasanız belə, gələcəkdə özünüz layihə tapıb müraciət edə bilməyiniz üçün.</p>
       </div>
     </details>
-    <p class="fine">Qəbul qərarı layihə təşkilatçılarına məxsusdur, qəbula zəmanət verilmir. <button type="button" class="linklike" data-open="termsModal">Şərtlər və geri qaytarma</button>.</p>
+    </div>
+    <div class="pkgs" data-pkgs="forum">
+      <p class="pkgs-p">Beynəlxalq forum, summit və digər tədbirlərə müraciətinizi biz hazırlayırıq.</p>
+      <article class="fcard" id="forumPkg">
+        <div class="fc-pay">
+          <h2 class="pkg-name">Forum və summit müraciəti</h2>
+          <div class="pkg-count">1 tədbirə müraciət</div>
+          <dl class="pkg-pay"><div class="p1"><dt>İlkin ödəniş</dt><dd data-price="forum"></dd></div><div><dt>Qəbul olsa, yekun</dt><dd data-price="forumFinal"></dd></div></dl>
+          <a class="btn-primary forum-cta" data-wa="main" data-svc="forum" href="https://wa.me/994706386353" target="_blank" rel="noopener">Müraciət et</a>
+        </div>
+        <div class="fc-inc">
+          <h3>İlkin ödənişə daxildir</h3>
+          <ol class="esc-steps">
+<li class="esc-step"><span class="st-ic" aria-hidden="true">👤</span><div><div class="st-t">Profiliniz analiz olunur</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">🎯</span><div><div class="st-t">Sizə uyğun forum və ya summit seçilir</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">📝</span><div><div class="st-t">Müraciət formu doldurulur</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">📄</span><div><div class="st-t">CV hazırlanır (tələb olunarsa)</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">🔍</span><div><div class="st-t">Məlumatlar və sənədlər yoxlanılır</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">🚀</span><div><div class="st-t">Yekun müraciət göndərilir</div></div></li>
+          </ol>
+          <h3>Qəbul olduqdan sonra</h3>
+          <ul class="esc-steps">
+<li class="esc-step"><span class="st-ic ok" aria-hidden="true">🛂</span><div><div class="st-t">Viza sənədlərinin toplanması və viza müraciətinə kömək</div></div></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+    <p class="fine">Qəbul qərarı təşkilatçılara məxsusdur, qəbula zəmanət verilmir. <button type="button" class="linklike" data-open="termsModal">Şərtlər və geri qaytarma</button>.</p>
 
     <section class="blk in" aria-labelledby="svcH">
       <div class="blk-h"><h2 id="svcH">Ayrıca xidmətlər</h2></div>
@@ -255,8 +286,9 @@
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false">Paketlər arasındakı əsas fərq nədir və hansını seçməliyəm? <span class="plus"></span></button>
         <div class="faq-a">
-          <p>Paketlər yalnız ESC (könüllülük) üçündür və müraciət edilən layihə sayına görə fərqlənir. Layihəni özünüz seçə bilərsiniz və ya biz profilinizə uyğun tapırıq.</p>
+          <p>ESC (könüllülük) paketləri müraciət edilən layihə sayına görə fərqlənir. Layihəni özünüz seçə bilərsiniz və ya biz profilinizə uyğun tapırıq.</p>
           <ul data-price-list="faq"></ul>
+          <p>Forum və summit müraciəti ayrıcadır: ilkin <span data-price="forum"></span>, qəbul olsa yekun <span data-price="forumFinal"></span>.</p>
         </div>
       </div>
       <div class="faq-item">
@@ -375,6 +407,7 @@
             <option>Yalnız Europass CV</option>
             <option>Yalnız motivasiya məktubu</option>
           </optgroup>
+          <option>Forum və summit müraciəti</option>
           <option>Yalnız konsultasiya</option>
         </select></div>
       <label class="consent"><input type="checkbox" name="consent" required><span>Məlumatlarımın <button type="button" class="linklike" data-open="privacyModal">Gizlilik siyasəti</button> əsasında emal olunmasına razıyam.</span></label>
@@ -477,7 +510,7 @@
         <h4>Sizə ESC könüllülük uyğundur</h4>
         <p>18–30 yaş üçün, 2 həftədən 12 aya qədər. Müraciət üçün Sending Organization tələb olunmur, qəbuldan sonra lazım olur.</p>
         <p>Layihəni özünüz seçə bilərsiniz və ya biz profilinizə uyğun tapırıq.</p>
-        <div class="qz-act"><a class="btn-primary" href="#layiheler-esc">ESC layihələrinə bax</a><a class="btn-line" href="#paketler">ESC paketləri</a></div>
+        <div class="qz-act"><a class="btn-primary" href="#layiheler-esc">ESC layihələrinə bax</a><a class="btn-line" href="#paketler-esc">ESC paketləri</a></div>
         <p class="qz-c">Əmin deyilsiniz? Sualları canlı izah edirik: <a class="linklike" href="#konsultasiya">Konsultasiya, <span data-price="consult"></span></a></p>
       </div>
       <div class="qz-res" data-res="SALTO" hidden>
@@ -522,13 +555,13 @@
     <h3 id="aboutTitle">Haqqımızda</h3>
     <p>Avropaya və beynəlxalq imkanlara açılan qapınız</p>
 
-    <p style="margin-top:16px;">Global Volunteers platforması 2025-ci ilin dekabr ayında Nəsrullazadə Hikmət tərəfindən gənclərin fərdi, akademik və beynəlxalq inkişafına dəstək olmaq məqsədilə təsis edilmişdir.</p>
+    <p style="margin-top:16px;">Global Volunteers platforması 2025-ci il dekabrın 27-də Nəsrullazadə Hikmət tərəfindən gənclərin fərdi, akademik və beynəlxalq inkişafına dəstək olmaq məqsədilə təsis edilmişdir.</p>
     <p>Yarandığımız qısa müddət ərzində 10,000-dən çox gənci öz ətrafında birləşdirən platformamız, gənclərin dünya görüşünü artırmaq üçün xarici və ölkədaxili beynəlxalq layihələri, təlim kurslarını və voluntyorluq proqramlarını vahid məkanda təqdim edir.</p>
     <p>Əsas fəaliyyət istiqamətimiz ESC könüllülük layihələrinə müraciət prosesini professionallaşdırmaqdır: layihə seçimindən fərdi motivasiya məktubuna və viza sənədlərinə qədər hər addımda gənclərin yanındayıq. SALTO Youth layihələrini isə məlumat üçün təqdim edirik, müraciəti iştirakçı özü edir.</p>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;">
       <div class="org-box" style="padding:14px 16px;">
-        <div class="org-fee" style="font-size:1.05rem;">Dekabr 2025</div>
+        <div class="org-fee" style="font-size:1.05rem;">27 Dekabr 2025</div>
         <p style="margin-top:4px;margin-bottom:0;font-size:0.82rem;">Təsis olunduğumuz tarix</p>
       </div>
       <div class="org-box" style="padding:14px 16px;">
@@ -551,12 +584,14 @@
 
     <h4>Xidmətin əhatəsi</h4>
     <p><b>ESC paketləri:</b> ESC hesabının yaradılması və profilin hazırlanması, layihə seçimi (layihəni özünüz seçə bilərsiniz və ya biz profilinizə uyğun tapırıq), Europass CV, hər layihə üçün motivasiya məktubu, profilin və sənədlərin yoxlanması, yekun müraciət; qəbuldan sonra isə Sending Organization tapmağa dəstək, viza sənədlərinin hazırlanmasına nəzarət və getməmişdən əvvəl ümumi məlumatlandırma.</p>
+    <p><b>Forum və summit müraciəti:</b> profilin analizi, uyğun tədbirin seçilməsi, müraciət formunun doldurulması, CV (tələb olunarsa), yoxlanış və yekun müraciət; qəbuldan sonra isə viza sənədlərinin toplanması və viza müraciətinə kömək.</p>
     <p><b>SALTO Youth:</b> müraciət dəstəyi göstərilmir. Layihələr məlumat üçün təqdim olunur, müraciəti rəsmi səhifədən özünüz edirsiniz.</p>
 
     <h4>Ödəniş qaydası</h4>
     <p><b>ESC paketləri</b></p>
     <ul data-price-list="terms"></ul>
-    <p>Yekun ödəniş yalnız ən azı 1 layihəyə qəbul təsdiqləndikdən sonra tələb olunur.</p>
+    <p>ESC-də yekun ödəniş yalnız ən azı 1 layihəyə qəbul təsdiqləndikdən sonra tələb olunur.</p>
+    <p><b>Forum və summit müraciəti:</b> ilkin <span data-price="forum"></span>; qəbul olarsa yekun <span data-price="forumFinal"></span>.</p>
     <p><b>Ayrıca xidmətlər:</b> yalnız Europass CV hazırlanması — <span data-price="cv"></span>; yalnız motivasiya məktubu hazırlanması — <span data-price="letter"></span>; konsultasiya — <span data-price="consult"></span>.</p>
 
     <h4>Qəbul olmadıqda</h4>
@@ -716,7 +751,8 @@
       </select>
       <label class="chk"><input type="checkbox" id="prjExpired"> Show expired projects</label>
     </div>
-    <div class="prog-note" data-note="ESC" hidden><p>We can prepare your ESC application for you.</p><a class="btn-line" href="#paketler">See ESC packages</a></div>
+    <div class="prog-note" data-note="ESC" hidden><p>We can prepare your ESC application for you.</p><a class="btn-line" href="#paketler-esc">See ESC packages</a></div>
+    <div class="prog-note" data-note="OTHER" hidden><p>We can prepare your forum or summit application for you.</p><a class="btn-line" href="#paketler-forum">See what is included</a></div>
     <div class="prog-note" data-note="SALTO" hidden><p>You apply yourself. A Sending Organization is required to apply. <button type="button" class="linklike" data-open="sendingOrgModal">What is it?</button></p></div>
     <div class="prj-bar">
       <div class="prj-count" id="prjCount" role="status" aria-live="polite"></div>
@@ -736,7 +772,10 @@
 <!-- ==================== 3. PACKAGES ==================== -->
 <div class="screen" data-screen="paketler">
   <div class="wrap">
-    <div class="screen-h"><h1 tabindex="-1">ESC packages</h1><p>How many projects would you like to apply to? You can choose the project yourself, or we find one that fits your profile.</p></div>
+    <div class="screen-h"><h1 tabindex="-1">Packages</h1></div>
+    <nav class="seg pkg-seg" aria-label="Package type"><a href="#paketler-esc" data-pkgs-to="esc">ESC volunteering</a><a href="#paketler-forum" data-pkgs-to="forum">Forum and summit</a></nav>
+    <div class="pkgs" data-pkgs="esc">
+    <p class="pkgs-p">How many projects would you like to apply to? You can choose the project yourself, or we find one that fits your profile.</p>
     <!-- The cards are built by js/packages.js from the prices in js/prices.js -->
     <div class="pkg-grid" id="escPkgs"></div>
     <p class="fine" id="slotsNote"><span id="slotsText">Note: to write quality motivation letters and give every applicant individual time, <b>our monthly application capacity is limited</b>.</span></p>
@@ -768,7 +807,34 @@
         <p class="fine"><b>Video guide:</b> even if you are not accepted, it helps you find projects and apply on your own later.</p>
       </div>
     </details>
-    <p class="fine">The acceptance decision belongs to the project organisers; acceptance is not guaranteed. <button type="button" class="linklike" data-open="termsModal">Terms and refunds</button>.</p>
+    </div>
+    <div class="pkgs" data-pkgs="forum">
+      <p class="pkgs-p">We prepare your application to international forums, summits and other events.</p>
+      <article class="fcard" id="forumPkg">
+        <div class="fc-pay">
+          <h2 class="pkg-name">Forum and summit application</h2>
+          <div class="pkg-count">Application to 1 event</div>
+          <dl class="pkg-pay"><div class="p1"><dt>Initial payment</dt><dd data-price="forum"></dd></div><div><dt>Final, if accepted</dt><dd data-price="forumFinal"></dd></div></dl>
+          <a class="btn-primary forum-cta" data-wa="main" data-svc="forum" href="https://wa.me/994706386353" target="_blank" rel="noopener">Apply</a>
+        </div>
+        <div class="fc-inc">
+          <h3>Included in the initial payment</h3>
+          <ol class="esc-steps">
+<li class="esc-step"><span class="st-ic" aria-hidden="true">👤</span><div><div class="st-t">We analyse your profile</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">🎯</span><div><div class="st-t">We choose a forum or summit that suits you</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">📝</span><div><div class="st-t">We fill in the application form</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">📄</span><div><div class="st-t">We prepare your CV (if required)</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">🔍</span><div><div class="st-t">We check your details and documents</div></div></li>
+<li class="esc-step"><span class="st-ic" aria-hidden="true">🚀</span><div><div class="st-t">We send the final application</div></div></li>
+          </ol>
+          <h3>After acceptance</h3>
+          <ul class="esc-steps">
+<li class="esc-step"><span class="st-ic ok" aria-hidden="true">🛂</span><div><div class="st-t">Collecting your visa documents and help with the visa application</div></div></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+    <p class="fine">The acceptance decision belongs to the organisers; acceptance is not guaranteed. <button type="button" class="linklike" data-open="termsModal">Terms and refunds</button>.</p>
 
     <section class="blk in" aria-labelledby="svcH">
       <div class="blk-h"><h2 id="svcH">Separate services</h2></div>
@@ -825,8 +891,9 @@
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false">What is the main difference between the packages and which should I choose? <span class="plus"></span></button>
         <div class="faq-a">
-          <p>The packages are for ESC (volunteering) only and differ by the number of projects you apply to. You can choose the project yourself, or we find one that fits your profile.</p>
+          <p>The ESC (volunteering) packages differ by the number of projects you apply to. You can choose the project yourself, or we find one that fits your profile.</p>
           <ul data-price-list="faq"></ul>
+          <p>Forum and summit applications are separate: initial <span data-price="forum"></span>, final <span data-price="forumFinal"></span> if accepted.</p>
         </div>
       </div>
       <div class="faq-item">
@@ -945,6 +1012,7 @@
             <option>Europass CV only</option>
             <option>Motivation letter only</option>
           </optgroup>
+          <option>Forum and summit application</option>
           <option>Consultation only</option>
         </select></div>
       <label class="consent"><input type="checkbox" name="consent" required><span>I agree to my data being processed in line with the <button type="button" class="linklike" data-open="privacyModal">Privacy policy</button>.</span></label>
@@ -1047,7 +1115,7 @@
         <h4>ESC volunteering suits you</h4>
         <p>For ages 18–30, from 2 weeks to 12 months. A Sending Organization is not required to apply; it is needed after acceptance.</p>
         <p>You can choose the project yourself, or we find one that fits your profile.</p>
-        <div class="qz-act"><a class="btn-primary" href="#layiheler-esc">See ESC projects</a><a class="btn-line" href="#paketler">ESC packages</a></div>
+        <div class="qz-act"><a class="btn-primary" href="#layiheler-esc">See ESC projects</a><a class="btn-line" href="#paketler-esc">ESC packages</a></div>
         <p class="qz-c">Still unsure? We explain everything live: <a class="linklike" href="#konsultasiya">Consultation, <span data-price="consult"></span></a></p>
       </div>
       <div class="qz-res" data-res="SALTO" hidden>
@@ -1092,13 +1160,13 @@
     <h3 id="aboutTitle">About us</h3>
     <p>Your door to Europe and international opportunities</p>
 
-    <p style="margin-top:16px;">The Global Volunteers platform was founded in December 2025 by Nasrullazada Hikmat to support the personal, academic and international development of young people.</p>
+    <p style="margin-top:16px;">The Global Volunteers platform was founded on 27 December 2025 by Nasrullazada Hikmat to support the personal, academic and international development of young people.</p>
     <p>In a short time our platform has brought together more than 10,000 young people around it, presenting international projects abroad and in Azerbaijan, training courses and volunteering programmes in one place to broaden young people’s horizons.</p>
     <p>Our main focus is professional support with applications to ESC volunteering projects: from choosing a project to the personal motivation letter and visa documents, we are with young people at every step. SALTO Youth projects are listed for information, and participants apply to them on their own.</p>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;">
       <div class="org-box" style="padding:14px 16px;">
-        <div class="org-fee" style="font-size:1.05rem;">December 2025</div>
+        <div class="org-fee" style="font-size:1.05rem;">27 December 2025</div>
         <p style="margin-top:4px;margin-bottom:0;font-size:0.82rem;">Date we were founded</p>
       </div>
       <div class="org-box" style="padding:14px 16px;">
@@ -1121,12 +1189,14 @@
 
     <h4>What the service covers</h4>
     <p><b>ESC packages:</b> creating your ESC account and preparing your profile, project selection (you can choose the project yourself, or we find one that fits your profile), a Europass CV, a motivation letter for each project, checking your profile and documents, the final application; after acceptance — help finding a Sending Organization, supervision of visa document preparation and a general briefing before you travel.</p>
+    <p><b>Forum and summit application:</b> profile analysis, choosing a suitable event, filling in the application form, a CV (if required), a check and the final application; after acceptance — collecting your visa documents and help with the visa application.</p>
     <p><b>SALTO Youth:</b> we do not provide application support. The projects are listed for information and you apply yourself on the official page.</p>
 
     <h4>Payment scheme</h4>
     <p><b>ESC packages</b></p>
     <ul data-price-list="terms"></ul>
-    <p>The final payment is required only after acceptance to at least 1 project has been confirmed.</p>
+    <p>For ESC the final payment is required only after acceptance to at least 1 project has been confirmed.</p>
+    <p><b>Forum and summit application:</b> initial <span data-price="forum"></span>; final <span data-price="forumFinal"></span> if accepted.</p>
     <p><b>Separate services:</b> Europass CV only — <span data-price="cv"></span>; motivation letter only — <span data-price="letter"></span>; consultation — <span data-price="consult"></span>.</p>
 
     <h4>If you are not accepted</h4>
@@ -1176,13 +1246,13 @@
 <script src="js/crm.js?v=20261223a"></script>
 <script src="js/member-pdf.js?v=20261212b"></script>
 <script src="js/replies.js?v=20261223a"></script>
-<script src="js/prices.js?v=20261228a"></script>
-<script src="js/main.js?v=20261228a"></script>
+<script src="js/prices.js?v=20261228b"></script>
+<script src="js/main.js?v=20261228b"></script>
 <script src="js/europe-map.js?v=20261031g"></script>
 <script src="js/extras.js?v=20261228a"></script>
-<script src="js/packages.js?v=20261228a"></script>
+<script src="js/packages.js?v=20261228b"></script>
 <script src="js/home.js?v=20261228a"></script>
-<script src="js/search.js?v=20261228a"></script>
+<script src="js/search.js?v=20261228b"></script>
 <script src="js/stats.js?v=20261121a"></script>
 <script src="js/effects.js?v=20261228a"></script>
 

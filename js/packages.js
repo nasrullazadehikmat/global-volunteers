@@ -14,6 +14,7 @@
       wa: function(p){ return "Salam! ESC " + p + " paketi ilə maraqlanıram, ətraflı məlumat almaq istəyirəm 🙂"; },
       cv: function(x){ return "Salam! Yalnız Europass CV hazırlanması xidməti (" + x + ") ilə maraqlanıram 🙂"; },
       letter: function(x){ return "Salam! Yalnız motivasiya məktubu hazırlanması xidməti (" + x + ") ilə maraqlanıram 🙂"; },
+      forum: function(){ return "Salam! Forum və summit müraciəti ilə maraqlanıram, ətraflı məlumat almaq istəyirəm 🙂"; },
       faq: function(p, i, f){ return " (" + p.projects + " layihə): ilkin " + i + ", qəbul olsa yekun " + f + "."; },
       term: function(i){ return "ilkin " + i; },
       tier: function(n, more, f, t){ return (more ? n + " və ya daha çox" : n) + " layihəyə qəbul olarsa yekun " + f + " (cəmi " + t + ")"; }, or: " və ya "
@@ -27,6 +28,7 @@
       wa: function(p){ return "Hello! I'm interested in the ESC " + p + " package and would like more details 🙂"; },
       cv: function(x){ return "Hello! I'm interested in the Europass CV only service (" + x + ") 🙂"; },
       letter: function(x){ return "Hello! I'm interested in the motivation letter only service (" + x + ") 🙂"; },
+      forum: function(){ return "Hello! I'm interested in the forum and summit application and would like more details 🙂"; },
       faq: function(p, i, f){ return " (" + p.projects + (p.projects === 1 ? " project" : " projects") + "): initial " + i + ", final " + f + " if accepted."; },
       term: function(i){ return "initial " + i; },
       tier: function(n, more, f, t){ return "final " + f + " if accepted to " + (more ? n + " or more" : n) + (n === 1 ? " project" : " projects") + " (total " + t + ")"; }, or: " or "

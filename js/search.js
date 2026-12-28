@@ -82,6 +82,7 @@
     $$(".pkg", app).forEach(function(n){
       add("package", "ESC · " + txt($(".pkg-name", n)) + " — " + txt($(".pkg-count", n)), txt($(".pkg-pay", n)) + " " + txt($("ul", n)), jump(n), "");
     });
+    $$(".fcard", app).forEach(function(n){ add("package", txt($(".pkg-name", n)), txt($(".pkg-pay", n)) + " " + txt($(".fc-inc", n)), jump(n), ""); });
     $$(".svc", app).forEach(function(n){ add("service", txt($("h3", n)), txt($("p", n)) + " " + txt($(".more-b", n)), jump(n), txt($(".svc-price", n))); });
 
     /* ESC addımları */

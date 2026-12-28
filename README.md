@@ -17,7 +17,7 @@ Erasmus+ opens real opportunities for young people: fully or partially funded tr
 Global Volunteers puts everything in one place:
 
 1. **Discover** — a searchable, filterable list of current Erasmus+ and SALTO projects with deadlines, dates, countries and cost coverage.
-2. **Choose an ESC package** — support for European Solidarity Corps applications (1, 2 or 4 projects). SALTO Youth projects are listed for information: visitors apply on the official page themselves.
+2. **Choose an ESC package** — support for European Solidarity Corps applications (1, 2 or 4 projects). A separate package covers forum and summit applications. SALTO Youth projects are listed for information: visitors apply on the official page themselves.
 3. **Get a prepared application** — applicants choose the projects themselves or the team finds ones that fit their profile, and writes a personal motivation letter for each.
 4. **Visa and preparation** — document support after acceptance.
 

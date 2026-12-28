@@ -248,7 +248,7 @@
      SALTO Youth üçün müraciət dəstəyi yoxdur: iştirakçı rəsmi səhifədə özü müraciət edir. */
   function mainAction(p){
     var a = el("a", "prj-btn primary");
-    if (p.program === "ESC") { a.href = "#paketler"; a.textContent = t("pj_support"); a.classList.add("wa"); return a; }   /* "wa" sinfi: js/stats.js "Dəstək al" kliklərini sayır */
+    if (p.program === "ESC") { a.href = "#paketler-esc"; a.textContent = t("pj_support"); a.classList.add("wa"); return a; }   /* "wa" sinfi: js/stats.js "Dəstək al" kliklərini sayır */
     a.target = "_blank"; a.rel = "noopener noreferrer";
     if (p.program === "OTHER") { a.href = waProject(p); a.classList.add("wa"); a.innerHTML = WA_SVG; a.appendChild(document.createTextNode(t("pj_support"))); return a; }
     if (!safeUrl(p.link)) return null;

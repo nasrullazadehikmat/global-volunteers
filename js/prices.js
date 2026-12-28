@@ -8,6 +8,7 @@ window.GV_PRICES = {
     {name: "Premium",  projects: 2, initial: 100, final: [70, 100]},
     {name: "VIP",      projects: 4, initial: 130, final: [70, 100, 170], best: true}
   ],
+  forum: 50, forumFinal: 70,   /* forum və summit müraciəti: ilkin, qəbul olsa yekun */
   cv: 30,        /* yalnız Europass CV */
   letter: 25,    /* yalnız motivasiya məktubu */
   consult: 20    /* konsultasiya */

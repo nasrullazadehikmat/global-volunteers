@@ -234,6 +234,20 @@ section.blk.in,section.blk.in:last-child{padding:48px 0 0;}
 .svc-b .more summary{justify-content:flex-start;}
 .svc-b>a.btn-line,.svc-b>a.btn-line:hover{background:var(--white);border:1.5px solid var(--teal);color:var(--accent-ink);font-size:.95rem;padding:9px 22px;}
 
+/* ESC / forum və summit seçimi: js/router.js <html data-pkgs> */
+html[data-pkgs="esc"] .pkgs[data-pkgs="forum"],html[data-pkgs="forum"] .pkgs[data-pkgs="esc"]{display:none;}
+.pkg-seg{margin:0 0 18px;}
+.seg a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:999px;color:var(--ink-soft);font-size:.95rem;font-weight:700;text-align:center;text-decoration:none;}
+.seg a[aria-current]{background:var(--teal);color:var(--on-teal);}
+.pkgs-p{color:var(--ink-soft);font-size:1.05rem;max-width:60ch;margin:0 0 24px;}
+.fcard{display:grid;grid-template-columns:1fr 1.4fr;gap:36px;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:28px;}
+.fcard .btn-primary{width:100%;min-height:50px;}
+.fcard h3{font-size:1.05rem;margin:0 0 6px;}
+.fcard ol+h3{margin-top:20px;}
+.fcard .pkg-pay div{display:flex;justify-content:space-between;}
+.fcard .pkg-pay dt{color:var(--ink-soft);}
+@media(max-width:820px){.fcard{grid-template-columns:1fr;gap:26px;padding:22px;}}
+
 /* ----- 4. kömək ----- */
 .chips{display:flex;flex-wrap:wrap;gap:8px;}
 .chips a,.chips button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);font:inherit;font-size:.95rem;font-weight:700;text-decoration:none;cursor:pointer;}

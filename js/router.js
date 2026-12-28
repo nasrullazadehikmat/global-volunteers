@@ -15,7 +15,8 @@
     "paketler-salto": ["layiheler", "", {program: "SALTO", view: "list"}],   /* SALTO paketləri yoxdur */
     "salto-daxildir": ["layiheler", "", {program: "SALTO", view: "list"}],
     "kesf": ["layiheler", "", {view: "map"}],
-    "paketler": ["paketler"], "paketler-esc": ["paketler"], "esc-daxildir": ["paketler", "esc-daxildir"], "konsultasiya": ["paketler", "konsultasiya"],
+    "paketler": ["paketler", "", {pkgs: "esc"}], "paketler-esc": ["paketler", "", {pkgs: "esc"}], "paketler-forum": ["paketler", "", {pkgs: "forum"}],
+    "esc-daxildir": ["paketler", "esc-daxildir", {pkgs: "esc"}], "konsultasiya": ["paketler", "konsultasiya"],
     "komek": ["komek"], "faq": ["komek", "faq"], "neticeler": ["komek", "neticeler"], "elaqe": ["komek", "elaqe"], "muraciet": ["komek", "muraciet"]
   };
   var admin = false, hasP = false;
@@ -29,6 +30,9 @@
   var cur = parse(location.hash), seen = location.hash;
   if (admin) return;
   root.setAttribute("data-screen", cur.screen);
+  /* Paketlər ekranında hansı növ açıqdır: ESC və ya forum/summit (css/app.css o birini gizlədir) */
+  function pkgs(k){ root.setAttribute("data-pkgs", k); }
+  pkgs(cur.opts.pkgs || "esc");
   try { history.scrollRestoration = "manual"; } catch(e){}
 
   function $$(s){ return Array.prototype.slice.call(doc.querySelectorAll(s)); }
@@ -38,12 +42,16 @@
     $$("[data-tab]").forEach(function(a){
       if (a.getAttribute("data-tab") === cur.screen) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    $$("[data-pkgs-to]").forEach(function(a){
+      if (a.getAttribute("data-pkgs-to") === root.getAttribute("data-pkgs")) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
   }
   function header(){ var h = doc.querySelector("header.site"); return h ? h.getBoundingClientRect().height : 0; }
   /* elementi göstərir: olduğu bölməni və bağlı "Ətraflı"ları açır, sonra ora sürüşdürür */
   function reveal(n, block, smooth){
     var s = n.closest(".screen");
     if (s && s.getAttribute("data-screen") !== cur.screen) go(s.getAttribute("data-screen"));
+    var g = n.closest("[data-pkgs]"); if (g && g !== root) { pkgs(g.getAttribute("data-pkgs")); mark(); }
     for (var d = n; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
     var r = n.getBoundingClientRect(), y = r.top + window.pageYOffset - header() - 16;
     if (block === "center" && r.height < window.innerHeight) y = r.top + window.pageYOffset - (window.innerHeight - r.height) / 2;
@@ -51,6 +59,7 @@
   }
   function render(first){
     root.setAttribute("data-screen", cur.screen);
+    if (cur.opts.pkgs) pkgs(cur.opts.pkgs);
     if (window.GV && GV.closeModals) GV.closeModals();
     mark();
     doc.dispatchEvent(new CustomEvent("gv:screen", {detail: cur}));
