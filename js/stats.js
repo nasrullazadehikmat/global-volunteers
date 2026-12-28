@@ -14,6 +14,12 @@
   var pend = {}, timer = 0, last = {};
   function day(){ return new Date().toISOString().slice(0, 10); }
   function once(k){ try { if (sessionStorage.getItem("gv-s:" + k)) return false; sessionStorage.setItem("gv-s:" + k, "1"); } catch(e){} return true; }
+  /* bir PATCH-də bir yol rədd olunsa, hamısı rədd olunur: qaydalara yeni əlavə olunan düymə ayrıca göndərilir */
+  function bumpAlone(path){
+    var now = Date.now(), body = {}; if (last[path] && now - last[path] < 1200) return; last[path] = now;
+    body[path] = {".sv": {"increment": 1}};
+    try { fetch(base + "/.json", {method: "PATCH", body: JSON.stringify(body), keepalive: true}).catch(function(){}); } catch(e){}
+  }
   function flush(){
     timer = 0;
     var body = {}, any = false;
@@ -62,6 +68,7 @@
     if (t.closest(".member-off")) { /* deaktiv düymə: say */ }
     else if (t.closest(".nav-cta.member, .btn-member, .member-link")) bump("stats/cta/member");
     else if (t.closest("[data-open=sendingOrgModal]")) bump("stats/cta/member_info");
+    else if (t.closest(".forum-cta")) bumpAlone("stats/cta/forum");
     else if ((n = t.closest(".pkg-cta, .esc-btn")) && n.getAttribute("data-stat")) {
       bump("stats/cta/" + n.getAttribute("data-stat"));      /* ESC paketləri və ayrıca xidmətlər: esc_1, esc_2, esc_3, esc_cv, esc_letter */
     }

@@ -15,6 +15,7 @@
 
   /* site prices (index.html, Packages), in AZN. tiers: [minimum accepted projects, final payment] */
   var PACKS = {
+    /* no longer sold: kept only so that existing SALTO orders keep their package, income and final payment. Not offered for new orders */
     SALTO: {
       standard: {label: "Standard", initial: 50, projects: 1, tiers: [[1, 70]]},
       premium: {label: "Premium", initial: 80, projects: 2, tiers: [[1, 70], [2, 120]]},
@@ -25,9 +26,10 @@
       premium: {label: "Premium", initial: 100, projects: 2, tiers: [[1, 70], [2, 100]]},
       vip: {label: "VIP", initial: 130, projects: 4, tiers: [[1, 70], [2, 100], [3, 170]]}
     },
-    /* "Digər": projects outside SALTO/ESC (price entered by hand, final amount via the override), plus the standalone services (site prices, paid up front) */
+    /* "Digər": projects outside SALTO/ESC (price entered by hand, final amount via the override), forum / summit applications (site prices), plus the standalone services (site prices, paid up front) */
     OTHER: {
       project: {label: "Project application", initial: 0, projects: 1, tiers: []},
+      forum: {label: "Forum / summit", initial: 50, projects: 1, tiers: [[1, 70]]},
       letter: {label: "Motivation letter", initial: 25, projects: 0, tiers: []},
       cv: {label: "Europass CV", initial: 30, projects: 0, tiers: []},
       consult: {label: "Consultation", initial: 20, projects: 0, tiers: []}
@@ -637,8 +639,9 @@
     }
     function dueText(){
       var d = F.querySelector("#c-due"); if (!d) return;
-      if (F.querySelector("#c-prog").value === "OTHER" && F.querySelector("#c-pack").value !== "project" && F.querySelector("#c-pack").value !== "custom") { d.textContent = "Standalone service: the whole fee is the initial payment. There is no final payment."; return; }
-      if (F.querySelector("#c-prog").value === "OTHER" && readAzn("c-fover") === null) { d.textContent = "Other project: there is no automatic final payment. Enter it in \"Final amount override\" if there is one."; return; }
+      var op = F.querySelector("#c-prog").value === "OTHER" ? F.querySelector("#c-pack").value : "", tiered = !!(op && PACKS.OTHER[op] && PACKS.OTHER[op].tiers.length);   /* forum / summit has an automatic final payment */
+      if (op && !tiered && op !== "project" && op !== "custom") { d.textContent = "Standalone service: the whole fee is the initial payment. There is no final payment."; return; }
+      if (op && !tiered && readAzn("c-fover") === null) { d.textContent = "Other project: there is no automatic final payment. Enter it in \"Final amount override\" if there is one."; return; }
       var o = {program: F.querySelector("#c-prog").value, pack: F.querySelector("#c-pack").value, projects: readProjects(), finalOverride: readAzn("c-fover"), finalPaid: readAzn("c-fpaid") || 0};
       var c = calc(o);
       d.textContent = "Accepted projects: " + c.accepted + ". Final payment: " + (c.due ? both(c.due) : "none") +
@@ -662,10 +665,11 @@
           '<div class="field"><label for="c-paid">Payment date (the income chart uses this date)</label><input id="c-paid" type="date" value="' + esc(rec.paidDate || (rec.id ? rec.startDate : today()) || today()) + '"></div>' +
           '<div class="field full"><label for="c-note">Note</label><input id="c-note" type="text" maxlength="200" value="' + esc(rec.note || "") + '"></div>';
       } else {
-        var prog = rec.program || "SALTO", pack = rec.pack || "standard", P = PACKS[prog] && PACKS[prog][pack];
+        var prog = rec.program || "ESC", progs = {}, pack = rec.pack || "standard", P = PACKS[prog] && PACKS[prog][pack];
+        Object.keys(PROGRAMS).forEach(function(k){ if (k !== "SALTO" || prog === "SALTO") progs[k] = PROGRAMS[k]; });   /* SALTO only when an old SALTO order is edited */
         h += '<div class="field"><label for="c-email">Email</label><input id="c-email" type="email" maxlength="120" value="' + esc(rec.email || "") + '"></div>' +
           '<div class="field"><label for="c-org">Membership</label><select id="c-org">' + opts(ORG, rec.org || "member", function(k){ return ORG[k]; }) + '</select></div>' +
-          '<div class="field"><label for="c-prog">Program *</label><select id="c-prog">' + opts(PROGRAMS, prog, function(k){ return PROGRAMS[k]; }) + '</select></div>' +
+          '<div class="field"><label for="c-prog">Program *</label><select id="c-prog">' + opts(progs, prog, function(k){ return PROGRAMS[k]; }) + '</select></div>' +
           '<div class="field"><label for="c-pack">Package *</label><select id="c-pack">' + packOpts(prog, pack) + '</select></div>' +
           usdField("c-initial", "Initial payment", rec.initialAmount != null ? rec.initialAmount : (P ? P.initial : 0)) +
           '<div class="field"><label for="c-idate">Initial payment date' + (rec.initialEstimated ? " (was estimated)" : "") + '</label><input id="c-idate" type="date" value="' + esc(rec.id && !rec.initialEstimated ? rec.initialDate : (rec.initialDate || today())) + '"></div>' +

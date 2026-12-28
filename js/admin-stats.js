@@ -4,9 +4,11 @@
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
   function sum(o){ var n = 0; Object.keys(o || {}).forEach(function(k){ n += +o[k] || 0; }); return n; }
   function dayKey(d){ return d.toISOString().slice(0, 10); }
-  var CTA = {member: "Üzv ol", member_info: "Üzvlük: «Ətraflı məlumat»", support: "Dəstək al (layihələrdə)", pkg_1: "Salto Youth paketi: Standard", pkg_2: "Salto Youth paketi: Premium",
-    pkg_3: "Salto Youth paketi: VIP", esc_1: "ESC paketi: Standard", esc_2: "ESC paketi: Premium", esc_3: "ESC paketi: VIP", esc_cv: "ESC: yalnız Europass CV",
-    esc_letter: "ESC: yalnız motivasiya məktubu", consult: "Konsultasiya", whatsapp: "WhatsApp (ümumi)"};
+  var CTA = {member: "Üzv ol", member_info: "Üzvlük: «Ətraflı məlumat»", support: "Dəstək al (layihələrdə)",
+    esc_1: "ESC paketi: Standard", esc_2: "ESC paketi: Premium", esc_3: "ESC paketi: VIP", esc_cv: "ESC: yalnız Europass CV",
+    esc_letter: "ESC: yalnız motivasiya məktubu", forum: "Forum və summit müraciəti", consult: "Konsultasiya", whatsapp: "WhatsApp (ümumi)"};
+  /* artıq satılmayan SALTO paketləri: yalnız əvvəl klik olubsa göstərilir */
+  var OLD = {pkg_1: "Köhnə: Salto Youth Standard", pkg_2: "Köhnə: Salto Youth Premium", pkg_3: "Köhnə: Salto Youth VIP"};
 
   function render(box, stats, rows){
     stats = stats || {};
@@ -21,7 +23,8 @@
       [["Bu gün", t0], ["Son 7 gün", w7], ["Son 30 gün", m30], ["Cəmi", all]].map(function(c){ return '<div class="st-card"><small>' + c[0] + '</small><b>' + c[1] + '</b></div>'; }).join("") + '</div>';
     h += '<h3 class="st-h">Sayta giriş (son 14 gün)</h3><div class="st-bars" role="img" aria-label="Günlük ziyarətlər">' +
       days.map(function(k){ var n = visits[k] || 0; return '<div class="st-bar" title="' + k + ': ' + n + '"><i style="height:' + Math.round(n / max * 100) + '%"></i><span>' + k.slice(8) + '</span><em>' + n + '</em></div>'; }).join("") + '</div>';
-    h += '<h3 class="st-h">Düymələr</h3><table class="st-table"><tbody>' + Object.keys(CTA).map(function(k){ return '<tr><td>' + CTA[k] + '</td><td class="n">' + (cta[k] || 0) + '</td></tr>'; }).join("") + '</tbody></table>';
+    h += '<h3 class="st-h">Düymələr</h3><table class="st-table"><tbody>' + Object.keys(CTA).map(function(k){ return '<tr><td>' + CTA[k] + '</td><td class="n">' + (cta[k] || 0) + '</td></tr>'; }).join("") +
+      Object.keys(OLD).filter(function(k){ return cta[k] > 0; }).map(function(k){ return '<tr><td>' + OLD[k] + '</td><td class="n">' + cta[k] + '</td></tr>'; }).join("") + '</tbody></table>';
     var list = (rows || []).map(function(r){ var s = pr[r.id] || {}; return {t: r.title || "(başlıqsız)", c: r.country || "", v: s.views || 0, s: s.support || 0, o: s.official || 0, k: s.calendar || 0, f: s.fav || 0, p: s.copy || 0}; })
       .sort(function(a, b){ return (b.v + b.s * 3) - (a.v + a.s * 3); });
     h += '<h3 class="st-h">Layihələr üzrə</h3>';
