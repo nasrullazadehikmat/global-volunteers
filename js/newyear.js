@@ -1,4 +1,4 @@
-/* Yeni İl 2027 teması: loqo, qar, işıqlar, təbrik, fişəng.
+/* Yeni İl 2027 teması: loqo, təbrik, işıqlar və az qar. Loqo hər yerdə, qalanı yalnız ana səhifədə görünür.
    Yalnız Bakı vaxtı ilə 10 yanvar 2027, 23:59-a qədər aktivdir; 11 yanvardan sayt öz-özünə əvvəlki görünüşə qayıdır.
    Admin panel (?admin) və CRM-də heç nə işə düşmür.
    Yoxlamaq üçün: ?ny=1 məcbur aktiv, ?ny=0 söndürür, ?nydate=2027-01-10T23:59 (Bakı vaxtı) həmin anı simulyasiya edir.
@@ -29,7 +29,7 @@
   root.classList.add("gv-ny");
 
   var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var SNOW_KEY = "gv-ny-snow", FX_KEY = "gv-ny27-fx";
+  var SNOW_KEY = "gv-ny-snow";
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
   function lang(){ return root.lang === "en" ? "en" : "az"; }
@@ -38,7 +38,8 @@
     return t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   }
   function small(){ return Math.min(window.innerWidth, window.innerHeight) < 720 || (window.matchMedia && matchMedia("(pointer: coarse)").matches); }
-  var nodes = [], timers = [];
+  var nodes = [];
+  function home(){ return root.getAttribute("data-screen") === "ana"; }
 
   /* ---------- qar ---------- */
   var cv = null, ctx = null, flakes = [], raf = 0, last = 0, W = 0, H = 0, DPR = 1, snowOn = get(SNOW_KEY) !== "off" && !reduce;
@@ -54,7 +55,7 @@
     W = window.innerWidth; H = window.innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var want = small() ? 28 : Math.min(80, Math.round(W / 18));
+    var want = small() ? 12 : 26;
     while (flakes.length < want) flakes.push(makeFlake(false));
     flakes.length = want;
   }
@@ -82,7 +83,7 @@
     raf = requestAnimationFrame(frame);
   }
   function startSnow(){
-    if (!snowOn || reduce) return;
+    if (!snowOn || reduce || !home()) return;
     if (!cv) {
       cv = doc.createElement("canvas"); cv.className = "ny-snow"; cv.setAttribute("aria-hidden", "true");
       ctx = cv.getContext("2d"); doc.body.appendChild(cv); nodes.push(cv);
@@ -97,6 +98,7 @@
   }
 
   /* ---------- qar düyməsi ---------- */
+  /* düymə təbrikin yanındadır və səhifə ilə sürüşür: heç bir düymənin üstünə düşmür */
   var btn = null;
   function paintBtn(){
     if (!btn) return;
@@ -115,7 +117,7 @@
       if (snowOn) startSnow(); else stopSnow();
       paintBtn();
     });
-    doc.body.appendChild(btn); nodes.push(btn); paintBtn();
+    paintBtn();
   }
 
   /* ---------- header altında işıqlar + hero təbriki (dil dəyişəndə yenidən qurulur) ---------- */
@@ -128,51 +130,16 @@
       for (var i = 0; i < n; i++) h += '<i class="' + COLORS[i % 4] + '" style="--i:' + i + '"></i>';
       s.innerHTML = h; hd.appendChild(s);
     }
-    var hero = doc.querySelector(".hero .wrap > div");
+    var hero = doc.querySelector(".hero-txt");
     if (hero && !hero.querySelector(".ny-greet")) {
       var g = doc.createElement("div"); g.className = "ny-greet";
       g.innerHTML = '<span class="ny-greet-t">' + (lang() === "en" ? "Happy New Year!" : "Yeni İliniz Mübarək!") + '</span> <span aria-hidden="true">🎄</span>' +
                     '<i class="sp s1" aria-hidden="true">✦</i><i class="sp s2" aria-hidden="true">✦</i><i class="sp s3" aria-hidden="true">✧</i>';
-      var eb = hero.querySelector(".eyebrow");
-      hero.insertBefore(g, eb || hero.firstChild);
+      var row = doc.createElement("div"); row.className = "ny-row"; row.appendChild(g);
+      hero.insertBefore(row, hero.firstChild);
     }
+    var r = doc.querySelector(".ny-row"); if (r && btn) r.appendChild(btn);
     paintBtn();
-  }
-
-  /* ---------- ilk girişdə bir dəfə fişəng ---------- */
-  function fireworks(){
-    if (reduce || get(FX_KEY)) return;
-    set(FX_KEY, "1");
-    var c = doc.createElement("canvas"); c.className = "ny-fx"; c.setAttribute("aria-hidden", "true");
-    doc.body.appendChild(c); nodes.push(c);
-    var x = c.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
-    c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var pal = ["#FFC531", "#FF5A6E", "#3FB56B", "#FFFFFF", "#7AA6FF"], parts = [], bursts = small() ? 3 : 5, per = small() ? 34 : 52;
-    for (var b = 0; b < bursts; b++) (function(b){
-      timers.push(setTimeout(function(){
-        var cx = w * (.18 + .64 * Math.random()), cy = h * (.14 + .26 * Math.random()), col = pal[b % pal.length];
-        for (var k = 0; k < per; k++) {
-          var a = k / per * 6.2832, sp = 90 + Math.random() * 130;
-          parts.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: Math.random() < .25 ? "#FFFFFF" : col });
-        }
-      }, b * 380));
-    })(b);
-    var t0 = 0, prev = 0;
-    function step(ts){
-      if (!t0) t0 = prev = ts;
-      var dt = Math.min(.05, (ts - prev) / 1000); prev = ts;
-      x.clearRect(0, 0, w, h);
-      for (var i = parts.length - 1; i >= 0; i--) {
-        var p = parts[i];
-        p.vx *= .985; p.vy = p.vy * .985 + 60 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * .75;
-        if (p.life <= 0) { parts.splice(i, 1); continue; }
-        x.globalAlpha = p.life; x.fillStyle = p.c;
-        x.beginPath(); x.arc(p.x, p.y, 2.2, 0, 6.2832); x.fill();
-      }
-      if (ts - t0 < 4200 && !doc.hidden) requestAnimationFrame(step);
-      else c.remove();
-    }
-    requestAnimationFrame(step);
   }
 
   /* ---------- sekme gizlənəndə dayan ---------- */
@@ -182,14 +149,14 @@
     else { root.classList.remove("ny-paused"); startSnow(); }
   });
   window.addEventListener("resize", function(){ resize(); });
+  doc.addEventListener("gv:screen", function(){ if (!root.classList.contains("gv-ny")) return; if (home()) startSnow(); else stopSnow(); });
 
   /* ---------- müddət bitəndə (səhifə açıq qalsa belə) hər şeyi geri qaytar ---------- */
   function teardown(){
     root.classList.remove("gv-ny", "ny-paused");
     stopSnow(); snowOn = false;
     nodes.forEach(function(n){ if (n.parentNode) n.parentNode.removeChild(n); });
-    Array.prototype.forEach.call(doc.querySelectorAll(".ny-lights,.ny-greet"), function(n){ n.parentNode.removeChild(n); });
-    timers.forEach(clearTimeout);
+    Array.prototype.forEach.call(doc.querySelectorAll(".ny-lights,.ny-row"), function(n){ n.parentNode.removeChild(n); });
     doc.dispatchEvent(new CustomEvent("gv:ny-end"));
   }
   if (force !== "1") {
@@ -198,10 +165,9 @@
   }
 
   function init(){
-    decorate(); makeBtn(); startSnow();
+    makeBtn(); decorate(); startSnow();
     var app = doc.getElementById("app");
     if (app) new MutationObserver(function(){ if (root.classList.contains("gv-ny")) decorate(); }).observe(app, { childList: true });
-    setTimeout(fireworks, 700);
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
 })();

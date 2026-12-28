@@ -33,8 +33,8 @@
   var NY = window.GV_NY || { active: function(){ return false; } };
   function logoIcon(){ return NY.active() ? NY.icon : LOGO; }
   function logoFull(){ return NY.active() ? NY.logo : LOGO_FULL; }
-  var I18N = {"az": {"pj_member": "Üzv ol", "member_wa": "Salam%21%20Sending%20Organization%20%C3%BCzvl%C3%BCy%C3%BC%20il%C9%99%20maraqlan%C4%B1ram%2C%20%C3%BCzv%20olmaq%20ist%C9%99yir%C9%99m%20%F0%9F%99%82", "slots": "Bu ay qalan yer: <b>{n}<\/b>", "ok": "Təşəkkür edirik! Müraciətiniz göndərildi, tezliklə sizinlə əlaqə saxlayacağıq.", "err": "Göndərmək alınmadı. Zəhmət olmasa WhatsApp ilə yazın.", "wa": "WhatsApp açılır — mesajı göndərməyi unutmayın.", "wa_text": "Salam! Qısa müraciət:\nAd: {name}\nYaş: {age}\nMaraq: {interest}\nPaket: {pkg}\nƏlaqə: {contact}", "pj_loading": "Layihələr yüklənir…", "pj_err": "Layihələri yükləmək alınmadı. Səhifəni yeniləyin.", "pj_none": "Hələlik layihə əlavə olunmayıb.", "pj_none_f": "Seçdiyiniz filtrlərə uyğun layihə tapılmadı.", "pj_more_btn": "Daha çox göstər ({n})", "pj_found": "{n} layihə tapıldı", "pj_country": "Ölkə", "pj_deadline": "Son tarix", "pj_dates": "Tarixlər", "pj_left": "{n} gün qalıb", "pj_today": "Bu gün son gün", "pj_expired": "Bitib", "pj_official": "Rəsmi linkə bax", "pj_copy": "Linki kopyala", "pj_copied": "Link kopyalandı", "pj_copy_fail": "Kopyalamaq alınmadı", "pj_wa": "WhatsApp-a göndər", "pj_more": "Daha çox", "pj_less": "Daha az", "pj_so": "Layihələrə müraciət etmək üçün Sending Organization tələb olunur.", "pj_so_more": "Ətraflı", "prog_other": "Digər", "pj_fee": "Application fee", "pj_wa_text": "Salam! Bu layihəyə müraciət etmək istəyirəm:\n{title}\nSon tarix: {deadline}\n{link}", "cost_full": "Tam qarşılanır", "cost_partial": "Qismən qarşılanır", "cost_none": "Qarşılanmır", "ap_show": "Form yaz", "ap_hide": "Formu gizlət"}, "en": {"pj_member": "Become a member", "member_wa": "Hello%21%20I%27d%20like%20to%20become%20a%20member%20%28Sending%20Organization%29.%20Could%20you%20tell%20me%20how%3F%20%F0%9F%99%82", "slots": "Spots left this month: <b>{n}<\/b>", "ok": "Thank you! Your request has been sent — we will contact you soon.", "err": "Sending failed. Please message us on WhatsApp instead.", "wa": "Opening WhatsApp — please remember to send the message.", "wa_text": "Hello! Quick request:\nName: {name}\nAge: {age}\nInterest: {interest}\nPackage: {pkg}\nContact: {contact}", "pj_loading": "Loading projects…", "pj_err": "Could not load the projects. Please refresh the page.", "pj_none": "No projects have been added yet.", "pj_none_f": "No projects match your filters.", "pj_more_btn": "Show more ({n})", "pj_found": "{n} projects found", "pj_country": "Country", "pj_deadline": "Deadline", "pj_dates": "Dates", "pj_left": "{n} days left", "pj_today": "Last day today", "pj_expired": "Expired", "pj_official": "Official page", "pj_copy": "Copy link", "pj_copied": "Link copied", "pj_copy_fail": "Could not copy", "pj_wa": "Send on WhatsApp", "pj_more": "Read more", "pj_less": "Read less", "pj_so": "A Sending Organization is required to apply to projects.", "pj_so_more": "Learn more", "prog_other": "Other", "pj_fee": "Application fee", "pj_wa_text": "Hello! I would like to apply to this project:\n{title}\nDeadline: {deadline}\n{link}", "cost_full": "Fully covered", "cost_partial": "Partially covered", "cost_none": "Not covered", "ap_show": "Write a request", "ap_hide": "Hide the form"}};
-  var META = {"az": {"title": "Global Volunteers — Erasmus+ Dəstək Paketləri", "desc": "Erasmus+ layihələrinə müraciət dəstəyi: profilə uyğun layihə seçimi, fərdi motivasiya məktubu və viza dəstəyi. Yekun ödəniş yalnız qəbul olduqda."}, "en": {"title": "Global Volunteers — Erasmus+ Support Packages", "desc": "Application support for Erasmus+ projects: project matching, a personal motivation letter and visa support. The final payment is due only if you are accepted."}};
+  var I18N = {"az": {"pj_member": "Üzv ol", "member_wa": "Salam%21%20Sending%20Organization%20%C3%BCzvl%C3%BCy%C3%BC%20il%C9%99%20maraqlan%C4%B1ram%2C%20%C3%BCzv%20olmaq%20ist%C9%99yir%C9%99m%20%F0%9F%99%82", "slots": "Bu ay qalan yer: <b>{n}<\/b>", "ok": "Təşəkkür edirik! Müraciətiniz göndərildi, tezliklə sizinlə əlaqə saxlayacağıq.", "err": "Göndərmək alınmadı. Zəhmət olmasa WhatsApp ilə yazın.", "wa": "WhatsApp açılır — mesajı göndərməyi unutmayın.", "wa_text": "Salam! Qısa müraciət:\nAd: {name}\nYaş: {age}\nMaraq: {interest}\nPaket: {pkg}\nƏlaqə: {contact}", "pj_loading": "Layihələr yüklənir…", "pj_err": "Layihələri yükləmək alınmadı. Səhifəni yeniləyin.", "pj_none": "Hələlik layihə əlavə olunmayıb.", "pj_none_f": "Seçdiyiniz filtrlərə uyğun layihə tapılmadı.", "pj_more_btn": "Daha çox göstər ({n})", "pj_found": "{n} layihə tapıldı", "pj_country": "Ölkə", "pj_deadline": "Son tarix", "pj_dates": "Tarixlər", "pj_left": "{n} gün qalıb", "pj_today": "Bu gün son gün", "pj_expired": "Bitib", "pj_official": "Rəsmi səhifə", "pj_apply": "Rəsmi səhifədə müraciət et", "pj_support": "Dəstək al", "pj_costs": "Xərclər", "pj_so_salto": "SALTO Youth: müraciət üçün Sending Organization tələb olunur.", "pj_so_other": "Bu layihəyə müraciət üçün Sending Organization tələb olunur.", "pj_copy": "Linki kopyala", "pj_copied": "Link kopyalandı", "pj_copy_fail": "Kopyalamaq alınmadı", "pj_so_more": "Ətraflı", "prog_other": "Digər", "pj_fee": "Application fee", "pj_wa_text": "Salam! Bu layihəyə müraciət etmək istəyirəm:\n{title}\nSon tarix: {deadline}\n{link}", "cost_full": "Tam qarşılanır", "cost_partial": "Qismən qarşılanır", "cost_none": "Qarşılanmır", "ap_show": "Form yaz", "ap_hide": "Formu gizlət"}, "en": {"pj_member": "Become a member", "member_wa": "Hello%21%20I%27d%20like%20to%20become%20a%20member%20%28Sending%20Organization%29.%20Could%20you%20tell%20me%20how%3F%20%F0%9F%99%82", "slots": "Spots left this month: <b>{n}<\/b>", "ok": "Thank you! Your request has been sent — we will contact you soon.", "err": "Sending failed. Please message us on WhatsApp instead.", "wa": "Opening WhatsApp — please remember to send the message.", "wa_text": "Hello! Quick request:\nName: {name}\nAge: {age}\nInterest: {interest}\nPackage: {pkg}\nContact: {contact}", "pj_loading": "Loading projects…", "pj_err": "Could not load the projects. Please refresh the page.", "pj_none": "No projects have been added yet.", "pj_none_f": "No projects match your filters.", "pj_more_btn": "Show more ({n})", "pj_found": "{n} projects found", "pj_country": "Country", "pj_deadline": "Deadline", "pj_dates": "Dates", "pj_left": "{n} days left", "pj_today": "Last day today", "pj_expired": "Expired", "pj_official": "Official page", "pj_apply": "Apply on the official page", "pj_support": "Get support", "pj_costs": "Costs", "pj_so_salto": "SALTO Youth: a Sending Organization is required to apply.", "pj_so_other": "A Sending Organization is required to apply to this project.", "pj_copy": "Copy link", "pj_copied": "Link copied", "pj_copy_fail": "Could not copy", "pj_so_more": "Learn more", "prog_other": "Other", "pj_fee": "Application fee", "pj_wa_text": "Hello! I would like to apply to this project:\n{title}\nDeadline: {deadline}\n{link}", "cost_full": "Fully covered", "cost_partial": "Partially covered", "cost_none": "Not covered", "ap_show": "Write a request", "ap_hide": "Hide the form"}};
+  var META = {"az": {"title": "Global Volunteers — ESC könüllülük dəstəyi və Erasmus+ layihələri", "desc": "ESC könüllülük layihələrinə müraciət dəstəyi və SALTO Youth, Erasmus+ layihələrinin siyahısı. ESC paketlərində yekun ödəniş yalnız qəbul olduqda."}, "en": {"title": "Global Volunteers — ESC volunteering support and Erasmus+ projects", "desc": "Application support for ESC volunteering projects, plus a list of SALTO Youth and Erasmus+ projects. In the ESC packages the final payment is due only if you are accepted."}};
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var app = $("#app");
@@ -63,7 +63,7 @@
     document.documentElement.lang = l;
     document.title = META[l].title;
     var d = $('meta[name="description"]'); if (d) d.setAttribute("content", META[l].desc);
-    decorate();
+    decorate(); applyContacts();
     renderProjects();
     try {
       var u = new URL(location.href);
@@ -90,6 +90,7 @@
     if (!$(".modal-overlay.open")) document.body.classList.remove("modal-open");
     if (!keepFocus && lastFocus && lastFocus.focus) { lastFocus.focus(); }
   }
+  function closeModals(){ $$(".modal-overlay.open").forEach(function(o){ closeModal(o, true); }); }
   document.addEventListener("click", function(e){
     var sw = e.target.closest("[data-set-lang]");
     if (sw) { e.preventDefault(); setLang(sw.getAttribute("data-set-lang")); return; }
@@ -179,7 +180,7 @@
   }
   function cName(v){ return (L() === "az" && cEN2AZ[v]) ? cEN2AZ[v] : v; }
 
-  var state = { status: CONFIG.FIREBASE.databaseURL ? "loading" : "off", items: [], q: "", program: "", country: "", costs: "", expired: false, focus: "", scrolled: false, limit: 3, fav: false };
+  var state = { status: CONFIG.FIREBASE.databaseURL ? "loading" : "off", items: [], q: "", program: "", country: "", costs: "", expired: false, focus: "", scrolled: false, limit: 6, fav: false, view: "list", filters: false };
   var favSet = {};
   try { (JSON.parse(localStorage.getItem("gv-favs") || "[]") || []).forEach(function(id){ if (typeof id === "string") favSet[id] = 1; }); } catch(e){}
   function saveFavs(){ try { localStorage.setItem("gv-favs", JSON.stringify(Object.keys(favSet))); } catch(e){} }
@@ -189,7 +190,7 @@
     return {lbl: az ? "Sevimlilərim" : "My favorites", add: az ? "Sevimlilərə əlavə et" : "Add to favorites", del: az ? "Sevimlilərdən çıxar" : "Remove from favorites",
       none: az ? "Hələ sevimli layihə seçməmisiniz. Kartdakı ürək işarəsinə basın." : "No favorites yet. Tap the heart on a project card."}[k];
   }
-  var PAGE = 3, STEP = 6;
+  var PAGE = 6, STEP = 6;
 
   function el(tag, cls, text){
     var n = document.createElement(tag);
@@ -242,9 +243,18 @@
     var base = location.protocol === "file:" ? "https://globalvolunteers.page.gd/" : location.origin + location.pathname;
     return base + "?p=" + encodeURIComponent(id);
   }
-  /* "Dəstək al" → Paketlər bölməsi: ESC layihəsi ESC paketlərinə, qalanları Salto Youth paketlərinə aparır */
-  function pkgProgram(p){ return p && p.program === "ESC" ? "esc" : "salto"; }
-  function pkgHref(p){ return "#paketler-" + pkgProgram(p); }
+  function progName(p){ return p.program === "ESC" ? "ESC" : p.program === "OTHER" ? t("prog_other") : "SALTO Youth"; }
+  /* Kartın və xəritə siyahısının əsas düyməsi. ESC → ESC paketləri. Digər → layihənin adı ilə hazır WhatsApp mesajı.
+     SALTO Youth üçün müraciət dəstəyi yoxdur: iştirakçı rəsmi səhifədə özü müraciət edir. */
+  function mainAction(p){
+    var a = el("a", "prj-btn primary");
+    if (p.program === "ESC") { a.href = "#paketler"; a.textContent = t("pj_support"); a.classList.add("wa"); return a; }   /* "wa" sinfi: js/stats.js "Dəstək al" kliklərini sayır */
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    if (p.program === "OTHER") { a.href = waProject(p); a.classList.add("wa"); a.innerHTML = WA_SVG; a.appendChild(document.createTextNode(t("pj_support"))); return a; }
+    if (!safeUrl(p.link)) return null;
+    a.href = p.link; a.textContent = t("pj_apply");
+    return a;
+  }
   function waProject(p){
     var txt = fill(t("pj_wa_text"), {title: p.title, deadline: fmtDay(p.deadline) || "—", link: projectUrl(p.id)});
     return "https://wa.me/" + CONFIG.WA_NUMBER + "?text=" + encodeURIComponent(txt);
@@ -310,10 +320,7 @@
     c.id = "p-" + p.id;
     c.appendChild(cover(p));
     var badges = el("div", "prj-badges");
-    badges.appendChild(el("span", "badge prog", p.program === "ESC" ? "ESC" : p.program === "OTHER" ? t("prog_other") : "SALTO Youth"));
-    if (p.costs === "full" || p.costs === "partial" || p.costs === "none") {
-      badges.appendChild(el("span", "badge cost-" + p.costs, t("cost_" + p.costs)));
-    }
+    badges.appendChild(el("span", "badge prog", progName(p)));
     if (exp) badges.appendChild(el("span", "badge", t("pj_expired")));
     c.appendChild(badges);
     var hb = el("button", "fav-btn" + (favSet[p.id] ? " on" : ""), favSet[p.id] ? "♥" : "♡");
@@ -329,55 +336,44 @@
       if (dl !== null && dl >= 0) chip = dl === 0 ? t("pj_today") : fill(t("pj_left"), {n: dl});
       meta.appendChild(metaRow(t("pj_deadline"), fmtDay(p.deadline), chip));
     }
-    if (p.start || p.end) meta.appendChild(metaRow(t("pj_dates"), fmtDay(p.start) + " – " + fmtDay(p.end)));
+    if (p.start || p.end) meta.appendChild(metaRow(t("pj_dates"), [fmtDay(p.start), fmtDay(p.end)].filter(Boolean).join(" – ")));
+    if (p.costs === "full" || p.costs === "partial" || p.costs === "none") {
+      var cr = metaRow(t("pj_costs"), t("cost_" + p.costs)); $("b", cr).className = "cost-" + p.costs; meta.appendChild(cr);
+    }
+    if (p.appFee) meta.appendChild(metaRow(t("pj_fee"), p.appFeeAmount || "✓"));
     c.appendChild(meta);
 
-    if (p.about) {
-      var long = p.about.length > 220;
-      var ab = el("p", "prj-about" + (long ? " clamp" : ""), p.about);
-      c.appendChild(ab);
-      if (long) {
-        var more = el("button", "linklike prj-more", t("pj_more"));
-        more.type = "button"; more.setAttribute("data-more", "1"); more.setAttribute("aria-expanded", "false");
-        c.appendChild(more);
-      }
-    }
+    var act = el("div", "prj-actions"), main = mainAction(p);
+    if (main) act.appendChild(main);
+    c.appendChild(act);
 
+    var d = el("details", "more"), b = el("div", "more-b");
+    d.appendChild(el("summary", null, t("pj_so_more")));
+    d.open = p.id === state.focus;
+    if (p.about) b.appendChild(el("p", "prj-about", p.about));
     if (p.sendingOrg) {
-      var note = el("p", "prj-note");
-      note.appendChild(document.createTextNode("ⓘ " + t("pj_so") + " "));
+      var note = el("p", "prj-note", t(p.program === "OTHER" ? "pj_so_other" : "pj_so_salto") + " ");
       var nb = el("button", "linklike", t("pj_so_more"));
       nb.type = "button"; nb.setAttribute("data-open", "sendingOrgModal");
       note.appendChild(nb);
-      c.appendChild(note);
+      b.appendChild(note);
     }
-    if (p.appFee) {
-      var fee = el("p", "prj-note prj-fee", "💶 " + t("pj_fee") + (p.appFeeAmount ? ": " + p.appFeeAmount : ""));
-      c.appendChild(fee);
-    }
-
-    var act = el("div", "prj-actions");
-    var u = safeUrl(p.link);
-    if (u) {
-      var a = el("a", "prj-btn primary", t("pj_official"));
+    var ex = el("div", "prj-extra"), u = safeUrl(p.link);
+    if (u && (p.program === "ESC" || p.program === "OTHER")) {
+      var a = el("a", "prj-btn", t("pj_official"));
       a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
-      act.appendChild(a);
+      ex.appendChild(a);
     }
     if (p.deadline && !exp) {
-      var cal = el("button", "prj-btn cal", "📅 " + (L() === "az" ? "Təqvimə əlavə et" : "Add to calendar"));
+      var cal = el("button", "prj-btn cal", L() === "az" ? "Təqvimə əlavə et" : "Add to calendar");
       cal.type = "button"; cal.setAttribute("data-cal", p.id);
       cal.title = L() === "az" ? "Son tarix və xatırlatmalar təqvimə əlavə olunur" : "Adds the deadline and reminders to your calendar";
-      act.appendChild(cal);
+      ex.appendChild(cal);
     }
     var cp = el("button", "prj-btn", t("pj_copy"));
     cp.type = "button"; cp.setAttribute("data-copy", p.id);
-    act.appendChild(cp);
-    var w = el("a", "prj-btn wa");
-    w.innerHTML = WA_SVG;
-    w.appendChild(document.createTextNode(L() === "az" ? "Dəstək al" : "Get support"));
-    w.href = pkgHref(p); w.setAttribute("data-pkg", pkgProgram(p));
-    act.appendChild(w);
-    c.appendChild(act);
+    ex.appendChild(cp);
+    b.appendChild(ex); d.appendChild(b); c.appendChild(d);
     return c;
   }
 
@@ -400,11 +396,15 @@
     }
   }
   function syncControls(){
-    var sec = $("#layiheler");
-    if (!sec) return;
-    sec.hidden = state.status === "off";
+    if (!$("#prjList")) return;
     var q = $("#prjQ"); if (q) q.value = state.q;
-    var pr = $("#prjProgram"); if (pr) pr.value = state.program;
+    $$(".seg [data-prog]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-prog") === state.program ? "true" : "false"); });
+    $$(".prog-note").forEach(function(n){ n.hidden = n.getAttribute("data-note") !== state.program; });
+    $$(".seg [data-view]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-view") === state.view ? "true" : "false"); });
+    $("#viewList").hidden = state.view !== "list"; $("#viewMap").hidden = state.view !== "map";
+    var fn = [state.country, state.costs, state.expired, state.fav].filter(Boolean).length, fb = $("#prjFilterBtn"), fc = $("#prjFilterN");
+    $("#prjFilters").hidden = !state.filters; fb.setAttribute("aria-expanded", state.filters ? "true" : "false");
+    fc.hidden = !fn; fc.textContent = fn;
     var co = $("#prjCosts"); if (co) co.value = state.costs;
     var ex = $("#prjExpired"); if (ex) ex.checked = state.expired;
     var ff = $("#prjFavLbl");
@@ -475,22 +475,23 @@
     items: function(){ return state.items; },
     status: function(){ return state.status; },
     lang: function(){ return L(); },
-    cName: cName, waProject: waProject, pkgProgram: pkgProgram, pkgHref: pkgHref, daysLeft: daysLeft, fmtDay: fmtDay, safeUrl: safeUrl, projectUrl: projectUrl, toast: toast, copyText: copyText,
+    cName: cName, mainAction: mainAction, progName: progName, program: function(){ return state.program; }, waNumber: CONFIG.WA_NUMBER, daysLeft: daysLeft, fmtDay: fmtDay, safeUrl: safeUrl, projectUrl: projectUrl, toast: toast, copyText: copyText,
     downloadICS: downloadICS,
-    openModal: openModal,
+    openModal: openModal, closeModals: closeModals,
     filterCountry: function(c){
-      state.country = c || ""; state.focus = ""; state.limit = PAGE; renderProjects();
-      var n = document.getElementById("prjList"); if (n) n.scrollIntoView({behavior: "smooth", block: "start"});
+      state.country = c || ""; state.focus = ""; state.limit = PAGE; state.view = "list"; state.filters = true; renderProjects();
+      window.scrollTo({top: 0, behavior: "instant"});
     },
     showProject: function(id){
-      state.focus = id; state.scrolled = false; state.country = ""; state.q = ""; state.program = ""; state.costs = "";
+      GV_ROUTER.go("layiheler");
+      state.focus = id; state.scrolled = false; state.country = ""; state.q = ""; state.program = ""; state.costs = ""; state.view = "list"; state.fav = false;
       renderProjects(); scrollFocus();
     }
   };
   function scrollFocus(){
     if (!state.focus || state.scrolled) return;
     var n = document.getElementById("p-" + state.focus);
-    if (n) { state.scrolled = true; n.scrollIntoView({behavior: "smooth", block: "center"}); }
+    if (n && n.offsetParent !== null) { state.scrolled = true; GV_ROUTER.reveal(n); }
   }
 
   var toastT;
@@ -517,26 +518,32 @@
   });
   document.addEventListener("change", function(e){
     var id = e.target.id;
-    if (id === "prjProgram") state.program = e.target.value;
-    else if (id === "prjCountry") state.country = e.target.value;
+    if (id === "prjCountry") state.country = e.target.value;
     else if (id === "prjCosts") state.costs = e.target.value;
     else if (id === "prjExpired") state.expired = e.target.checked;
     else if (id === "prjFav") state.fav = e.target.checked;
     else return;
-    state.focus = ""; state.limit = PAGE; renderList();
+    state.focus = ""; state.limit = PAGE; syncControls(); renderList();
   });
+  /* bölmə açılanda: #layiheler-esc, #layiheler-salto və s. proqramı seçir; sadə #layiheler əvvəlki seçimi saxlayır */
+  function applyRoute(r){
+    if (!r || r.screen !== "layiheler") return false;
+    if (r.opts.program !== undefined) { state.program = r.opts.program; state.q = ""; state.country = ""; state.costs = ""; state.fav = false; state.focus = ""; state.limit = PAGE; }
+    if (r.opts.view) state.view = r.opts.view;
+    return true;
+  }
+  document.addEventListener("gv:screen", function(e){ if (applyRoute(e.detail)) renderProjects(); });
   document.addEventListener("click", function(e){
     if (e.target.closest("#prjMore")) { state.limit += STEP; renderList(); return; }
-    var pk = e.target.closest("a[data-pkg]");
-    if (pk) {
-      e.preventDefault();
-      var prog = pk.getAttribute("data-pkg");
-      if (window.GV && GV.showProgram) GV.showProgram(prog);
-      var sec = document.getElementById("paketler");
-      if (sec) sec.scrollIntoView({behavior: "smooth", block: "start"});
-      try { history.replaceState(null, "", "#paketler-" + prog); } catch (x) {}
-      return;
+    var pb = e.target.closest(".seg [data-prog]");
+    if (pb) {
+      state.program = pb.getAttribute("data-prog"); state.focus = ""; state.limit = PAGE;
+      GV_ROUTER.replace({ESC: "layiheler-esc", SALTO: "layiheler-salto", OTHER: "layiheler-diger"}[state.program] || "layiheler");
+      renderProjects(); return;
     }
+    var vb = e.target.closest(".seg [data-view]");
+    if (vb) { state.view = vb.getAttribute("data-view"); renderProjects(); return; }
+    if (e.target.closest("#prjFilterBtn")) { state.filters = !state.filters; syncControls(); return; }
     var fv = e.target.closest("[data-fav]");
     if (fv) {
       var fid = fv.getAttribute("data-fav"), on = !favSet[fid];
@@ -565,20 +572,13 @@
         .catch(function(){ toast(t("pj_copy_fail")); });
       return;
     }
-    var mo = e.target.closest("[data-more]");
-    if (mo) {
-      var ab = mo.previousElementSibling, open = ab.classList.toggle("clamp") === false;
-      mo.textContent = open ? t("pj_less") : t("pj_more");
-      mo.setAttribute("aria-expanded", open ? "true" : "false");
-      return;
-    }
     var tg = e.target.closest("[data-toggle-form]");
     if (tg) {
       var w = $("#applyWrap"), opening = w.hidden;
       w.hidden = !opening;
       tg.setAttribute("aria-expanded", opening ? "true" : "false");
       tg.textContent = opening ? t("ap_hide") : t("ap_show");
-      if (opening) { var f = $("#f-name"); if (f) f.focus({preventScroll: true}); w.scrollIntoView({behavior: "smooth", block: "nearest"}); }
+      if (opening) { var f = $("#f-name"); if (f) f.focus({preventScroll: true}); }
     }
   });
 
@@ -1126,6 +1126,7 @@
   decorate();
   if (qs.get("lang") === "en") setLang("en");
   state.focus = qs.get("p") || "";
+  applyRoute(GV_ROUTER.current());
   renderProjects();
   loadProjects().then(function(){ renderProjects(); scrollFocus(); });
 })();

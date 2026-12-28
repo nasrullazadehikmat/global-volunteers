@@ -17,30 +17,30 @@ Erasmus+ opens real opportunities for young people: fully or partially funded tr
 Global Volunteers puts everything in one place:
 
 1. **Discover** — a searchable, filterable list of current Erasmus+ and SALTO projects with deadlines, dates, countries and cost coverage.
-2. **Choose a support package** — applicants pick the level of help they need.
-3. **Get a prepared application** — the team selects projects that fit the applicant's profile and writes personal motivation letters.
-4. **Visa and preparation** — document support and interview preparation after acceptance.
+2. **Choose an ESC package** — support for European Solidarity Corps applications (1, 2 or 4 projects). SALTO Youth projects are listed for information: visitors apply on the official page themselves.
+3. **Get a prepared application** — applicants choose the projects themselves or the team finds ones that fit their profile, and writes a personal motivation letter for each.
+4. **Visa and preparation** — document support after acceptance.
 
 ---
 
 ## Features
 
 ### For visitors
+- **Four app-like screens** — Home, Projects, Packages, Help. A bottom tab bar on phones, a top menu on desktop; screens open by hash (`#ana`, `#layiheler`, `#paketler`, `#komek`) without a reload, the Back button works, and old links still open the right place.
+- **"I don't know yet"** — three short questions that suggest ESC or SALTO Youth.
 - **Two languages (AZ / EN)** with a one-click switch; page title, description and all content change together.
 - **Project explorer** with live search and filters by programme, country and cost type (fully / partially covered).
 - **Smart project cards** showing the country, deadline, dates and a countdown badge ("Last day today", "4 days left"). Expired projects are hidden by default and can be shown with one checkbox.
-- **Quick actions on every project:** open the official page, copy the project link, or send it to the team on WhatsApp.
-- **Package calculator** with outcome-based pricing: the visitor chooses "no acceptance / 1 acceptance / 2+ acceptances" and instantly sees what they would pay in total.
-- **Interactive Europe map** — countries with open projects glow and pulse; clicking one flies a plane from Baku and lists that country's projects.
+- **One main action per project:** "Get support" for ESC and other projects, "Apply on the official page" for SALTO Youth. The official link, link copying and the calendar are under "Learn more".
+- **Package calculator** under "Details" on each ESC package: the visitor picks the outcome and sees the total.
+- **Interactive Europe map** (the "Map" view in Projects) — countries with open projects glow and pulse; clicking one flies a plane from Baku and lists that country's projects.
 - **Add to calendar** — every project card downloads an `.ics` file with the deadline and reminders (3 days, 1 day, and the morning of the deadline). No server needed.
-- **"Deadlines this week"** strip listing projects that close within 7 days.
-- **"Get support"** button on every project (cards and map list) that opens WhatsApp with the project prefilled.
+- **Closing soon** — the three nearest deadlines on the home screen.
 - **Dark / light mode** — a toggle in the header (☾ / ☀); the choice is remembered, and without a choice the site follows the device setting.
 - **Favorites** — a heart on every project card; the choice is stored in the visitor's browser (no account) and a "My favorites" filter shows only those.
-- **Privacy-friendly counters** — total visits per day, project views, and clicks on "Dəstək al", "Üzv ol", packages and WhatsApp. No cookies and no personal data; the admin panel shows the numbers under *Statistika*. Needs the `stats` rules from `firebase-rules.json`.
-- **Animated boarding-pass hero** that rotates through European destinations.
+- **Privacy-friendly counters** — total visits per day, project views, and clicks on "Dəstək al", packages and WhatsApp. No cookies and no personal data; the admin panel shows the numbers under *Statistika*. Needs the `stats` rules from `firebase-rules.json`.
 - **Contact form** that sends by e-mail (Formspree) or falls back to a ready-made WhatsApp message.
-- **Information dialogs:** Sending Organization, About us, FAQ, Terms and refunds, Privacy policy.
+- **Help screen:** searchable FAQ, contacts, request form, results, and dialogs for Sending Organization, About us, Terms and refunds, Privacy policy.
 
 ![Project explorer with search and filters](images/projects.png)
 
@@ -79,14 +79,22 @@ Global Volunteers puts everything in one place:
 global-volunteers/
 ├── index.html        # page structure and content (AZ + EN)
 ├── css/
-│   └── style.css     # all styling
+│   ├── style.css     # base styling, colours, dark mode, admin panel
+│   ├── app.css       # the four visitor screens, tab bar, cards
+│   └── newyear.css   # New Year decoration (ends by itself on 11 January 2027)
 ├── js/
+│   ├── prices.js     # package and service prices: the only place to change them on the visitor site
+│   ├── router.js     # opens the screens by hash, old links, Back button
+│   ├── home.js       # nearest deadlines, "I don't know yet" questions, FAQ search
+│   ├── packages.js   # ESC package cards, calculator, prices in the FAQ and terms
 │   ├── main.js       # settings, language switch, project list, filters, admin panel
-│   ├── effects.js    # scroll animations, counters, boarding pass, package calculator
-│   ├── stats.js      # privacy-friendly counters (visitor side)
-│   ├── admin-stats.js # statistics view in the admin panel
+│   ├── extras.js     # Europe map
+│   ├── search.js     # site search
+│   ├── effects.js    # scroll animations
+│   ├── newyear.js    # New Year decoration
 │   ├── theme.js      # dark / light mode toggle
-│   ├── extras.js     # Europe map, deadlines this week
+│   ├── stats.js      # privacy-friendly counters (visitor side)
+│   ├── admin-stats.js, crm.js, replies.js, member-pdf.js # admin panel (reply templates and CRM keep their own prices)
 │   └── europe-map.js # simplified Natural Earth country shapes (generated)
 ├── images/           # logo files and screenshots used in this README
 ├── README.md

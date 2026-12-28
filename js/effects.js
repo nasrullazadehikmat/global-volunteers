@@ -1,4 +1,4 @@
-/* Canlı görünüş: scroll animasiyaları, sayğac, bilet, paket kalkulyatoru. Əsas skriptdən asılı deyil. */
+/* Canlı görünüş: scroll animasiyaları və paket kalkulyatoru. Əsas skriptdən asılı deyil. */
 (function(){
   "use strict";
   var doc = document, root = doc.documentElement, app = doc.getElementById("app");
@@ -30,7 +30,7 @@
   }
   function prepReveal(){
     if (reduce || !io) return;
-    var sel = ".section-head,.step,.pkg,.chat-card,.letter-card,.strip-card,.consult-card,.apply-bar,.cta-final .wrap > *";
+    var sel = ".step,.rq,.soon li";
     $$(sel, app).forEach(function(n, i){
       if (n.getBoundingClientRect().top < window.innerHeight * 0.95) return;
       n.classList.add("rv");
@@ -39,44 +39,6 @@
     });
     setTimeout(function(){ $$(".rv:not(.in)", app).forEach(show); }, 7000);   /* safety: never leave anything hidden */
   }
-
-  /* count-up numbers */
-  function countUp(n){
-    var to = +n.getAttribute("data-count"), suf = n.getAttribute("data-suffix") || "", t0 = null, dur = 1500;
-    function f(ts){
-      if (t0 === null) t0 = ts;
-      var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      n.textContent = Math.round(to * e).toLocaleString("en-US") + suf;
-      if (p < 1) requestAnimationFrame(f);
-    }
-    requestAnimationFrame(f);
-  }
-
-  /* ticket: rotating destinations + tilt */
-  var destTimer = null;
-  function initTicket(){
-    clearInterval(destTimer);
-    var d = $(".dest", app);
-    if (!d || reduce) return;
-    var list = (d.getAttribute("data-dests") || "").split("|").filter(Boolean);
-    if (list.length < 2) return;
-    var i = 0;
-    destTimer = setInterval(function(){
-      if (doc.hidden) return;
-      d.classList.add("out");
-      setTimeout(function(){ i = (i + 1) % list.length; d.textContent = list[i]; d.classList.remove("out"); }, 290);
-    }, 2700);
-  }
-  doc.addEventListener("pointermove", function(e){
-    if (reduce || e.pointerType === "touch") return;
-    var tk = $(".ticket", app); if (!tk) return;
-    var h = tk.closest(".hero"); if (!h) return;
-    var r = h.getBoundingClientRect();
-    if (e.clientY < r.top || e.clientY > r.bottom) return;
-    var x = e.clientX / window.innerWidth - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    tk.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
-    tk.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg");
-  }, {passive: true});
 
   /* package calculator */
   function tween(n, to){
@@ -102,8 +64,6 @@
 
   function enhance(){
     prepReveal();
-    initTicket();
-    if (!reduce) $$("[data-count]", app).forEach(countUp);
     onScroll();
   }
   enhance();

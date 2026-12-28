@@ -1,4 +1,4 @@
-/* Kəşf bölməsi: interaktiv Avropa xəritəsi + bu həftə bitənlər.
+/* Layihələr bölməsinin "Xəritə" görünüşü: interaktiv Avropa xəritəsi. Yuxarıda seçilmiş proqrama (ESC, SALTO Youth) uyğun göstərir.
    main.js-dən asılıdır (window.GV) və layihələr yüklənəndikdə / dil dəyişdikdə özünü yeniləyir. */
 (function(){
   "use strict";
@@ -10,20 +10,16 @@
 
   var S = {
     az: {
-      k: "KƏŞF ET", h: "Layihəni xəritədən tapın", p: "Ölkəni seçin — həmin ölkədəki açıq layihələri göstərək.",
       mapT: "Layihələr xəritədə", mapHint: "Parlayan ölkələrdə açıq layihə var. Üzərinə klikləyin.", legOpen: "Açıq layihə var", legFly: "Bakıdan uçuş",
       from: "Bakı", proj: "layihə", none: "Bu ölkə üçün hazırda açıq layihə yoxdur.", pickC: "Ölkə seçin",
-      details: "Detallara bax", support: "Dəstək al", all: "Hamısına bax", official: "Rəsmi səhifə",
-      cal: "Təqvimə əlavə et", left: "gün qalıb", today: "Bu gün son gündür", noDl: "Son tarix qeyd olunmayıb",
-      week: "Bu həftə bitən layihələr"
+      details: "Ətraflı", all: "Hamısına bax",
+      left: "gün qalıb", today: "Bu gün son gündür", noDl: "Son tarix qeyd olunmayıb"
     },
     en: {
-      k: "EXPLORE", h: "Find a project on the map", p: "Pick a country and we'll show its open projects.",
       mapT: "Projects on the map", mapHint: "Glowing countries have open projects. Click one.", legOpen: "Open projects", legFly: "Flight from Baku",
       from: "Baku", proj: "projects", none: "No open projects for this country right now.", pickC: "Pick a country",
-      details: "View details", support: "Get support", all: "See all", official: "Official page",
-      cal: "Add to calendar", left: "days left", today: "Last day today", noDl: "No deadline listed",
-      week: "Deadlines this week"
+      details: "Details", all: "See all",
+      left: "days left", today: "Last day today", noDl: "No deadline listed"
     }
   };
   function L(){ return GV.lang() === "en" ? "en" : "az"; }
@@ -34,7 +30,8 @@
   function sv(tag, attrs){ var n = doc.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
 
   function openItems(){
-    return GV.items().filter(function(p){ var d = GV.daysLeft(p.deadline); return d === null || d >= 0; });
+    var prog = GV.program();
+    return GV.items().filter(function(p){ if (prog && p.program !== prog) return false; var d = GV.daysLeft(p.deadline); return d === null || d >= 0; });
   }
   function byCountry(){
     var m = {};
@@ -52,22 +49,12 @@
   var sel = null;   /* seçilmiş ölkə */
 
   function ensure(){
-    var host = $("#layiheler");
-    if (!host) return;
-    var sec = $("#kesf");
-    if (!sec) {
-      sec = el("section", "gv-disc"); sec.id = "kesf"; sec.setAttribute("aria-labelledby", "gvH");
-      sec.innerHTML =
-        '<div class="wrap"><div class="section-head"><div class="k"></div><h2 id="gvH"></h2><p></p></div>' +
-        '<div class="gv-card gv-mapcard" id="gvMap"></div>' +
-        '<div class="gv-week" id="gvWeek"></div></div>';
-      host.parentNode.insertBefore(sec, host.nextSibling);
-    }
-    var ok = GV.status() === "ok" && openItems().length > 0;
-    sec.hidden = !ok;
-    if (!ok) return;
-    $(".k", sec).textContent = T().k; $("#gvH").textContent = T().h; $(".section-head p", sec).textContent = T().p;
-    drawMap(); drawWeek();
+    var host = $("#viewMap");
+    if (!host || host.offsetParent === null) return;            /* gizli olanda çəkilmir: adların yeri ölçülə bilmir */
+    var sec = $("#gvMap");
+    if (!sec) { sec = el("div", "gv-card gv-mapcard"); sec.id = "gvMap"; host.appendChild(sec); }
+    if (GV.status() !== "ok") { sec.textContent = ""; return; }
+    drawMap();
   }
 
   /* ---------- map ---------- */
@@ -174,11 +161,8 @@
     if (p.deadline) meta.push(GV.fmtDay(p.deadline));
     if (meta.length) c.appendChild(el("div", "gv-mini-meta", meta.join(" · ")));
     var act = el("div", "gv-mini-act");
-    var d = el("button", "prj-btn primary", T().details); d.type = "button"; d.setAttribute("data-show", p.id); act.appendChild(d);
-    if (p.deadline) { var k = el("button", "prj-btn", "📅 " + T().cal); k.type = "button"; k.setAttribute("data-ics", p.id); act.appendChild(k); }
-    var sup = el("a", "prj-btn wa", T().support); sup.href = GV.pkgHref(p); sup.setAttribute("data-pkg", GV.pkgProgram(p)); act.appendChild(sup);
-    var u = GV.safeUrl(p.link);
-    if (u) { var a = el("a", "prj-btn", T().official); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; act.appendChild(a); }
+    var m = GV.mainAction(p); if (m) act.appendChild(m);
+    var d = el("button", "prj-btn", T().details); d.type = "button"; d.setAttribute("data-show", p.id); act.appendChild(d);
     c.appendChild(act);
     return c;
   }
@@ -238,18 +222,6 @@
     raf = requestAnimationFrame(step);
   }
 
-  /* ---------- bu həftə bitənlər ---------- */
-  function drawWeek(){
-    var box = $("#gvWeek"), t = T(); box.textContent = "";
-    var wk = openItems().filter(function(p){ var d = GV.daysLeft(p.deadline); return d !== null && d <= 7; })
-      .sort(function(a, b){ return GV.daysLeft(a.deadline) - GV.daysLeft(b.deadline); });
-    box.hidden = !wk.length; if (!wk.length) return;
-    var h = el("div", "gv-week-h"); h.appendChild(el("b", null, "⏰ " + t.week + " (" + wk.length + ")"));
-    box.appendChild(h);
-    var ul = el("ul");
-    wk.forEach(function(p){ var li = el("li"); var b = el("button", "linklike", p.title); b.type = "button"; b.setAttribute("data-show", p.id); li.appendChild(b); li.appendChild(el("span", null, GV.fmtDay(p.deadline) + " · " + leftTxt(p))); ul.appendChild(li); });
-    box.appendChild(ul);
-  }
   /* ---------- events (bir dəfə, delegasiya) ---------- */
   function find(id){ return GV.items().filter(function(p){ return p.id === id; })[0]; }
   doc.addEventListener("click", function(e){
@@ -261,7 +233,6 @@
       showCountry(k, true); return;
     }
     if ((n = e.target.closest("[data-show]"))) { GV.showProject(n.getAttribute("data-show")); return; }
-    if ((n = e.target.closest("[data-ics]"))) { var p = find(n.getAttribute("data-ics")); if (p) { GV.downloadICS(p); GV.toast(L() === "az" ? "Təqvim faylı yükləndi — açıb əlavə edin" : "Calendar file downloaded — open it to add"); } return; }
     if ((n = e.target.closest("[data-all]"))) { GV.filterCountry(n.getAttribute("data-all")); return; }
   });
   /* tooltip */

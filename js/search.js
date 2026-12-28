@@ -52,11 +52,8 @@
     n.classList.remove("search-hit"); void n.offsetWidth; n.classList.add("search-hit");
     setTimeout(function(){ n.classList.remove("search-hit"); }, 2400);
   }
-  function jump(n, prog){
-    return function(){
-      if (prog && GV.showProgram) GV.showProgram(prog);
-      setTimeout(function(){ n.scrollIntoView({behavior: "smooth", block: "center"}); flash(n); }, 60);
-    };
+  function jump(n){
+    return function(){ GV_ROUTER.reveal(n, "center", true); flash(n); };
   }
   function openModalThen(id, after){
     return function(){ if (GV.openModal) GV.openModal(id); if (after) setTimeout(after, 80); };
@@ -75,45 +72,41 @@
       add("project", p.title, [GV.cName(p.country), p.country, p.about].join(" "), function(){ GV.showProject(p.id); }, meta);
     });
 
-    /* proqramlar (ESC / SALTO Youth) */
-    $$(".prog-tab", app).forEach(function(n){
-      var prog = n.getAttribute("data-prog");
-      add("info", txt($(".pt-name", n)) + " — " + txt($(".pt-sub", n)), txt($(".pt-text", n)), function(){
-        if (GV.showProgram) GV.showProgram(prog);
-        var s = doc.getElementById("paketler"); if (s) { s.scrollIntoView({behavior: "smooth", block: "start"}); flash(n); }
-      }, txt($(".pt-tag", n)));
+    /* proqramlar (ana səhifədəki seçim kartları) */
+    $$("a.choice", app).forEach(function(n){
+      var to = n.getAttribute("href");
+      add("info", txt($("b", n)), txt($("small", n)), function(){ GV_ROUTER.go(to); }, "");
     });
 
     /* paketlər */
     $$(".pkg", app).forEach(function(n){
-      var panel = n.closest(".prog-panel");
-      var label = panel ? panel.getAttribute("data-label") : "";
-      var title = (label ? label + " · " : "") + txt($(".pkg-name", n)) + " — " + txt($(".pkg-count", n));
-      add("package", title, txt($(".pkg-pay", n)) + " " + txt($("ul", n)), jump(n, panel ? panel.getAttribute("data-prog") : ""), "");
+      add("package", "ESC · " + txt($(".pkg-name", n)) + " — " + txt($(".pkg-count", n)), txt($(".pkg-pay", n)) + " " + txt($("ul", n)), jump(n), "");
     });
+    $$(".svc", app).forEach(function(n){ add("service", txt($("h3", n)), txt($("p", n)) + " " + txt($(".more-b", n)), jump(n), txt($(".svc-price", n))); });
 
-    /* ESC addımları və ayrıca xidmətlər */
+    /* ESC addımları */
     $$(".esc-step", app).forEach(function(n){
       var t = txt($(".st-t", n));
       var phase = n.closest(".esc-phase");
       var meta = phase ? "ESC · " + txt($(".ph-top h4", phase)) : "ESC";
-      add("service", t, txt(n), jump(n, "esc"), meta);
+      add("service", t, txt(n), jump(n), meta);
     });
 
-    /* sayt bölmələri: üzvlük, konsultasiya, proses addımları, qeydlər */
-    $$(".member-card, .consult-card, .strip-card, .step", app).forEach(function(n){
+    /* "Necə işləyir" addımları */
+    $$(".step", app).forEach(function(n){
       var h = $("h2, h3", n);
       add("info", txt(h), txt(n), jump(n), "");
     });
 
     /* FAQ */
-    $$("#faqModal .faq-item").forEach(function(n){
+    $$("#faqList .faq-item").forEach(function(n){
       var qn = $(".faq-q", n);
-      add("faq", txt(qn), txt($(".faq-a", n)), openModalThen("faqModal", function(){
-        $$("#faqModal .faq-item.open").forEach(function(o){ if (o !== n) { o.classList.remove("open"); var b = $(".faq-q", o); if (b) b.setAttribute("aria-expanded", "false"); } });
+      add("faq", txt(qn), txt($(".faq-a", n)), function(){
+        var q = $("#faqQ"); if (q && q.value) { q.value = ""; q.dispatchEvent(new Event("input", {bubbles: true})); }
+        $$("#faqList .faq-item.open").forEach(function(o){ if (o !== n) { o.classList.remove("open"); var b = $(".faq-q", o); if (b) b.setAttribute("aria-expanded", "false"); } });
         n.classList.add("open"); if (qn) qn.setAttribute("aria-expanded", "true");
-        setTimeout(function(){ n.scrollIntoView({block: "nearest"}); flash(n); }, 120);
-      }), "");
+        GV_ROUTER.reveal(n, "", true); flash(n);
+      }, "");
     });
 
     /* məlumat pəncərələri */
@@ -286,4 +279,5 @@
   });
 
   GV.openSearch = open;
+  GV.norm = norm;
 })();
